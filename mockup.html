@@ -3107,11 +3107,13 @@ const listen = {
     </div></section>
 
     <section class="group"><h2>Demo moments</h2><div class="grid">
-      <button class="qa wide" data-do="vinyl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 019 9"/></svg>Spin the vinyl with Dad's voice note</button>
+      <button class="qa wide" data-do="vinyl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 019 9"/></svg>Spin the vinyl</button>
       <button class="qa" data-do="featured"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Featured night</button>
       <button class="qa" data-do="clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>Hear a genre clip</button>
+      <button class="qa" data-do="scratch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M8.5 7.5a6 6 0 017 0M7 16.5l3-3"/></svg>Scratch the Listen vinyl</button>
       <button class="qa" data-do="going"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6.5 6.5 0 013.5 6"/></svg>Who's going</button>
       <button class="qa" data-do="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h11"/></svg>Haçienda story</button>
+      <button class="qa" data-do="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="1.5"/><path d="M17 8h2.5a1.5 1.5 0 011.5 1.5v9A1.5 1.5 0 0119.5 20H17"/><path d="M8 2.5l2 2-2 2"/></svg>Flip a B-side card</button>
       <button class="qa wide" data-do="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>Watch the Session 1 documentary</button>
       <button class="qa" data-do="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Matches your sound</button>
       <button class="qa" data-do="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Safety &amp; privacy</button>
@@ -3181,6 +3183,23 @@ const listen = {
     clip: async function () { go("event-piano-energy"); var b = await show(".clip-button"); if (b) { await wait(450); b.click(); } },
     going: async function () { go("events"); var b = await show('[data-act="going"][data-arg="piano-energy"]'); if (b) { await wait(450); b.click(); } },
     story: function () { go("story-hacienda"); },
+    flip: async function () {
+      go("history");
+      var card = await show('.bside-card[data-bside="detroit"]');
+      if (!card) return;
+      var track = card.closest(".bsides-track"); if (track) track.scrollTo({ left: 0, behavior: "smooth" });
+      await wait(700);
+      if (card.classList.contains("is-flipped")) { card.click(); await wait(650); }
+      card.querySelector(".bside-front").click();
+    },
+    scratch: async function () {
+      go("listen");
+      var st = await show(".record-stage");
+      if (!st) return;
+      await wait(600);
+      st.focus({ preventScroll: true });
+      st.dispatchEvent(new (W().KeyboardEvent)("keydown", { key: "Enter", bubbles: true }));
+    },
     doc: async function () { go("history"); var el = await show(".doc-player"); if (el) { await wait(700); var b = $(".doc-watch"); b && b.click(); } },
     match: async function () { go("events"); await show(".events-list", "start"); },
     privacy: function () { go("settings-safety"); },
