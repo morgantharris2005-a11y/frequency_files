@@ -440,15 +440,28 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bsides-title{font:700 clamp(40px,12cqi,72px)/.9 Oswald;text-transform:uppercase;letter-spacing:-.02em;margin:0 0 18px}
 .bsides-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:4px 20px 14px;margin:0 -20px;scroll-padding-inline:20px;scrollbar-width:none}
 .bsides-track::-webkit-scrollbar{display:none}
-.bside-card{flex:0 0 min(72%,260px);aspect-ratio:3/4.3;scroll-snap-align:start;position:relative;overflow:hidden;border:2px solid #454d43;background:#454d43;color:#fffdf8;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:5px 5px #454d43}
-.bside-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale()contrast(1.2);opacity:.75;transition:transform .4s cubic-bezier(.25,1,.5,1)}
-.bside-card:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#2c322b 0%,#2c322bd9 38%,#2c322b00 72%)}
-.bside-card:hover img{transform:scale(1.03)}
+.bside-card{flex:0 0 min(72%,260px);aspect-ratio:3/4.3;scroll-snap-align:start;position:relative;perspective:1100px}
+.bside-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.45,.05,.25,1)}
+.bside-card.is-flipped .bside-inner{transform:rotateY(180deg)}
+.bside-card.is-flipped .bside-front,.bside-card:not(.is-flipped) .bside-back{pointer-events:none}
+.bside-face{position:absolute;inset:0;overflow:hidden;border:2px solid #454d43;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bside-front{background:#454d43;color:#fffdf8;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:5px 5px #454d43}
+.bside-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale()contrast(1.2);opacity:.75;transition:transform .4s cubic-bezier(.25,1,.5,1)}
+.bside-front:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#2c322b 0%,#2c322bd9 38%,#2c322b00 72%)}
+.bside-front:hover img{transform:scale(1.03)}
 .bside-copy{position:relative;z-index:1;display:grid;gap:8px;padding:18px 16px 18px}
 .bside-copy .tape{justify-self:start}
 .bside-copy .eyebrow{color:#f87525;font-size:10px}
 .bside-title{display:block;font:700 24px/1.02 Oswald;text-transform:uppercase;letter-spacing:-.01em}
-@media (prefers-reduced-motion:reduce){.bside-card img{transition:none}}
+.bside-back{transform:rotateY(180deg);background:#f87525;color:#454d43;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:-5px 5px #454d43;overflow-y:auto;scrollbar-width:none}
+.bside-back::-webkit-scrollbar{display:none}
+.bside-back .tape{align-self:flex-start;background:#454d43;color:#fffdf8}
+.bside-intro{margin:0;font-size:13px;line-height:1.45;font-weight:500}
+.bside-fact{border-top:1.5px solid #454d43;padding-top:9px;display:grid;gap:5px}
+.bside-fact b{letter-spacing:.12em;font-size:9px;font-weight:700}
+.bside-fact span{font:600 14px/1.25 Oswald}
+.bside-read{margin-top:auto;align-self:flex-start;background:#454d43;color:#fffdf8;border:0;padding:10px 14px;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.bside-front img,.bside-inner{transition:none}}
 </style>
 <style id="ff-motion-2">
 /* Listen page uses the app's cream, like every other page */
@@ -457,8 +470,8 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .ff-rise{opacity:0;translate:0 16px}
 .ff-rise.ff-in{opacity:1;translate:0 0;transition:opacity .45s ease,translate .45s cubic-bezier(.25,1,.5,1);transition-delay:var(--ff-d,0ms)}
 /* press feedback: a 2% dip while pressed */
-button:not(.ff-deck):not(.tl-thumb):not(.tl-dot),a.button,.event-card,.bside-card{transition:scale .12s ease}
-button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):active,a.button:active,.event-card:active,.bside-card:active{scale:.98}
+button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front),a.button,.event-card,.bside-card{transition:scale .12s ease}
+button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.button:active,.event-card:active,.bside-card:active{scale:.98}
 /* equaliser beside the playing track */
 .ff-eq{display:inline-flex;align-items:flex-end;gap:2px;width:14px;height:12px;margin-right:6px;vertical-align:-1px}
 .ff-eq i{flex:1;background:#f87525;height:100%;transform-origin:bottom;animation:ff-eq .9s ease-in-out infinite}
@@ -476,6 +489,18 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):active,a.button:active,.event-c
 </style>
 </head>
 <body>
+<script id="ff-bsides">
+/* B-sides: tap a card to flip it to its story; tap again to flip back */
+document.addEventListener("click", function (ev) {
+  var card = ev.target.closest && ev.target.closest(".bside-card");
+  if (!card || ev.target.closest(".bside-read")) return;
+  var on = card.classList.toggle("is-flipped");
+  var front = card.querySelector(".bside-front"), back = card.querySelector(".bside-back"), read = card.querySelector(".bside-read");
+  front.setAttribute("aria-pressed", String(on));
+  back.setAttribute("aria-hidden", String(!on));
+  read.tabIndex = on ? 0 : -1;
+});
+</script>
 <script id="ff-motion-2-js">
 /* Rise-in, count-up, equaliser and save pop. All skipped for reduced motion (equaliser shows static bars). */
 (function () {
@@ -1297,8 +1322,12 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):active,a.button:active,.event-c
       }).join("") + "</div>" +
       '<section class="bsides" aria-labelledby="bsides-h"><div class="content-wrap"><h2 class="bsides-title" id="bsides-h">B-sides</h2>' +
       '<div class="bsides-track">' + BSIDES.map(function (s) {
-        return '<button class="bside-card" ' + act("open-story", s.id) + '><img src="' + s.image + '" alt="" loading="lazy">' +
-          '<span class="bside-copy"><span class="tape">' + s.year + '</span><span class="eyebrow">' + s.eyebrow + '</span><span class="bside-title">' + s.title + "</span></span></button>";
+        return '<div class="bside-card" data-bside="' + s.id + '"><div class="bside-inner">' +
+          '<button class="bside-face bside-front" type="button" aria-pressed="false" aria-label="Flip card: ' + s.title + '"><img src="' + s.image + '" alt="" loading="lazy">' +
+          '<span class="bside-copy"><span class="tape">' + s.year + '</span><span class="eyebrow">' + s.eyebrow + '</span><span class="bside-title">' + s.title + "</span></span></button>" +
+          '<div class="bside-face bside-back" aria-hidden="true"><span class="tape">' + s.year + '</span><p class="bside-intro">' + s.intro + "</p>" +
+          '<div class="bside-fact"><b>THE SHORT VERSION</b><span>' + s.fact + "</span></div>" +
+          '<button class="bside-read" type="button" tabindex="-1" ' + act("open-story", s.id) + ">Read full story →</button></div></div></div>";
       }).join("") + "</div></div></section>" +
       '<section class="oral-history doc"><div class="content-wrap"><span>ORAL HISTORY / DOCUMENTARY</span>' +
       "<h2>FrequencyFiles<br>Session 1</h2>" +
