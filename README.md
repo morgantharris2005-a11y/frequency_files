@@ -4,7 +4,7 @@ A house-music discovery app for Manchester, made by Morgan Harris as a uni proto
 
 ## Live
 
-- **App:** https://morgantharris2005-a11y.github.io/frequency_files/
+-
 - **iPhone 18 Pro mockup:** https://morgantharris2005-a11y.github.io/frequency_files/mockup.html
 
 ## Files
