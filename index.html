@@ -422,62 +422,60 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .saved-head h1 em{color:#fffdf8}
 </style>
 <style id="ff-motion">
-/* in-app jumps (Back to top, timeline) glide; screen changes jump instantly under the wipe */
+/* in-app jumps (Back to top, timeline) glide; screen changes jump to the top under the crossfade */
 .app-shell{scroll-behavior:smooth}
-.ff-wipe{position:fixed;z-index:58;pointer-events:none;background:#f87525;will-change:clip-path,mask-image}
+.ff-tabmark{position:fixed;z-index:61;width:24px;height:3px;background:#f87525;pointer-events:none;will-change:transform}
+.bottom-nav.ff-sliding button.active:before{opacity:0}
 </style>
 </head>
 <body>
-<script id="ff-wipe">
-/* Vinyl wipe: an orange circle grows from the tapped tab over the page area, the new screen is drawn
-   underneath, then a growing hole in the circle reveals it. About 0.45s. Off for reduced motion. */
+<script id="ff-motion-js">
+/* Screen change: soft crossfade (old fades out, new fades in with a 1% scale-up, about 0.25s),
+   and the orange marker glides to the new tab. Off for reduced motion. */
 (function () {
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
-  var hole = false;
-  try { CSS.registerProperty({ name: "--ffh", syntax: "<length>", inherits: false, initialValue: "0px" }); hole = true; } catch (e) { hole = !!(window.CSS && CSS.supports && CSS.supports("mask-image", "none")); }
   var last = null, busy = false;
   function q(s) { return document.querySelector(s); }
   function toTop() {
     [window, q(".app-shell")].forEach(function (t) { if (t) try { t.scrollTo({ top: 0, behavior: "instant" }); } catch (e) { t.scrollTo(0, 0); } });
   }
+  function markRect(nav) {
+    var b = nav && nav.querySelector("button.active");
+    if (!b || getComputedStyle(b, "::before").display === "none") return null;
+    var r = b.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - 12, y: r.top };
+  }
+  function slideMarker(nav, from) {
+    var to = markRect(nav);
+    if (!from || !to || Math.abs(from.x - to.x) < 1) return;
+    var m = document.createElement("div");
+    m.className = "ff-tabmark";
+    m.style.left = to.x + "px"; m.style.top = to.y + "px";
+    document.body.appendChild(m);
+    nav.classList.add("ff-sliding");
+    var a = m.animate([{ transform: "translateX(" + (from.x - to.x) + "px)" }, { transform: "none" }],
+      { duration: 250, easing: "cubic-bezier(.25,1,.5,1)" });
+    function done() { m.remove(); nav.classList.remove("ff-sliding"); }
+    a.onfinish = done; a.oncancel = done;
+  }
   window.FFWipe = {
     run: function (view, draw) {
       var prev = last; last = view;
       if (prev === null || prev === view || busy || (reduce && reduce.matches) || !Element.prototype.animate) return false;
-      var bar = q(".topbar"), nav = q(".bottom-nav"), shell = q(".app-shell");
-      if (!bar || !nav || !shell) return false;
-      var tb = bar.getBoundingClientRect(), nb = nav.getBoundingClientRect(), sb = shell.getBoundingClientRect();
-      var left = Math.max(0, sb.left), right = Math.min(innerWidth, sb.right);
-      var top = Math.max(0, tb.bottom), bottom = Math.min(innerHeight, nb.top);
-      if (bottom - top < 40) return false;
-      var w = right - left, h = bottom - top;
-      // origin: the tab for this screen, the settings gear, or the middle of the nav
-      var btn = view === "settings" ? q(".ff-gear") : nav.querySelector('[data-arg="' + view + '"]');
-      var br = (btn || nav).getBoundingClientRect();
-      var x = br.left + br.width / 2 - left, y = br.top + br.height / 2 - top;
-      var R = Math.ceil(Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y))) + 2;
-      var el = document.createElement("div");
-      el.className = "ff-wipe";
-      el.style.cssText = "left:" + left + "px;top:" + top + "px;width:" + w + "px;height:" + h + "px";
-      document.body.appendChild(el);
+      var main = q(".app-shell main"), nav = q(".bottom-nav");
+      if (!main) return false;
+      var from = markRect(nav);
       busy = true;
-      var at = x + "px " + y + "px";
-      var cover = el.animate([{ clipPath: "circle(0px at " + at + ")" }, { clipPath: "circle(" + R + "px at " + at + ")" }],
-        { duration: 200, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
-      function done() { el.remove(); busy = false; }
-      cover.onfinish = function () {
-        try { draw(); } catch (e) { done(); throw e; }
+      var out = main.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: "ease-in", fill: "forwards" });
+      function show() {
+        try { draw(); } finally { busy = false; }
         toTop();
-        var reveal;
-        if (hole) {
-          el.style.webkitMaskImage = el.style.maskImage = "radial-gradient(circle at " + at + ", transparent var(--ffh), #000 calc(var(--ffh) + 1px))";
-          reveal = el.animate([{ "--ffh": "0px" }, { "--ffh": R + "px" }], { duration: 250, easing: "cubic-bezier(.25,1,.5,1)", fill: "forwards" });
-        } else {
-          reveal = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" });
-        }
-        reveal.onfinish = done; reveal.oncancel = done;
-      };
-      cover.oncancel = function () { try { draw(); } finally { done(); } };
+        slideMarker(nav, from);
+        out.cancel();
+        main.animate([{ opacity: 0, transform: "scale(.99)" }, { opacity: 1, transform: "none" }],
+          { duration: 150, easing: "cubic-bezier(.25,1,.5,1)" });
+      }
+      out.onfinish = show; out.oncancel = function () { if (busy) show(); };
       return true;
     }
   };
