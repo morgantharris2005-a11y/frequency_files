@@ -514,6 +514,29 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .ff-tabmark{position:fixed;z-index:61;width:24px;height:3px;background:#f87525;pointer-events:none;will-change:transform}
 .bottom-nav.ff-sliding button.active:before{opacity:0}
 &lt;/style&gt;
+&lt;style id=&quot;ff-stories&quot;&gt;
+.article-grid blockquote.ff-quote{font:700 26px/1.2 Oswald}
+.ff-quote cite{display:block;margin-top:10px;font:600 11px/1.5 &#x27;DM Sans&#x27;,sans-serif;font-style:normal;letter-spacing:.04em;color:#5b6359}
+.list-card{border:1.5px solid #454d43;margin-bottom:16px;padding:22px;background:#fffdf8}
+.list-card&gt;span{letter-spacing:.12em;margin-bottom:12px;font-size:9px;font-weight:700;display:block}
+.list-card ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list-card li{display:grid;gap:2px;font-size:13px;line-height:1.4}
+.list-card li b{font:700 15px/1.2 Oswald;text-transform:uppercase;letter-spacing:.01em}
+.list-card li small{font-size:12px;color:#5b6359}
+.bsides{padding:0 0 64px}
+.bsides-title{font:700 clamp(40px,12cqi,72px)/.9 Oswald;text-transform:uppercase;letter-spacing:-.02em;margin:0 0 18px}
+.bsides-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:4px 20px 14px;margin:0 -20px;scroll-padding-inline:20px;scrollbar-width:none}
+.bsides-track::-webkit-scrollbar{display:none}
+.bside-card{flex:0 0 min(72%,260px);aspect-ratio:3/4.3;scroll-snap-align:start;position:relative;overflow:hidden;border:2px solid #454d43;background:#454d43;color:#fffdf8;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:5px 5px #454d43}
+.bside-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale()contrast(1.2);opacity:.75;transition:transform .4s cubic-bezier(.25,1,.5,1)}
+.bside-card:after{content:&quot;&quot;;position:absolute;inset:0;background:linear-gradient(to top,#2c322b 0%,#2c322bd9 38%,#2c322b00 72%)}
+.bside-card:hover img{transform:scale(1.03)}
+.bside-copy{position:relative;z-index:1;display:grid;gap:8px;padding:18px 16px 18px}
+.bside-copy .tape{justify-self:start}
+.bside-copy .eyebrow{color:#f87525;font-size:10px}
+.bside-title{display:block;font:700 24px/1.02 Oswald;text-transform:uppercase;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){.bside-card img{transition:none}}
+&lt;/style&gt;
 &lt;style&gt;html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}/* iPhone tab bar: 56pt of tabs + 34pt clear for the home indicator */:root{--tab-h:56px;--safe-b:34px;--nav-h:calc(var(--tab-h) + var(--safe-b))}.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-b);align-items:stretch}.bottom-nav button{justify-content:flex-start;padding-top:9px;gap:4px;font-size:10px;position:relative}.bottom-nav svg{width:24px;height:24px}.app-shell{padding-bottom:var(--nav-h)}.app-shell.has-consent{padding-bottom:calc(var(--nav-h) + var(--consent-h,320px) + 12px)}.consent,.ff-mini{bottom:var(--nav-h)}.toast{bottom:calc(var(--nav-h) + 14px)}.going-panel{padding-bottom:calc(var(--nav-h) + 24px)}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -596,6 +619,20 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
       fact: &quot;“Rave” describes a culture and gathering as much as one specific musical genre.&quot;,
       why: &quot;Manchester’s contemporary scene still values temporary spaces, DIY promotion and the idea that a night can create its own short-lived world.&quot; }
   ];
+
+  // Full text, a sourced quote, key people and places for the four timeline chapters
+  var STORY_BODY = {&quot;chicago&quot;: {&quot;body&quot;: [&quot;In 1977, Robert Williams opened the Warehouse at 206 South Jefferson Street and brought his friend Frankie Knuckles from New York to play all night. The crowd was mostly Black and gay, and Knuckles gave them long, emotional sets of disco, soul and European electronic records, re-edited and stretched for the dancefloor.&quot;, &quot;Chicago record shops started getting asked for “Warehouse music”, soon shortened to “house”. In 1982, Knuckles left to open his own club, the Power Plant. Williams answered with the Music Box, where Ron Hardy played faster, rawer and wilder sets.&quot;, &quot;Local producers began making tracks for these DJs. In January 1984, Jesse Saunders released “On and On”, often called the first house 12-inch, and labels like Trax and DJ International soon followed.&quot;], &quot;quote&quot;: {&quot;text&quot;: &quot;A church for people who have fallen from grace.&quot;, &quot;who&quot;: &quot;Frankie Knuckles on the Warehouse, quoted by Red Bull Music Academy&quot;}, &quot;people&quot;: [[&quot;Frankie Knuckles&quot;, &quot;Warehouse resident, the “Godfather of House”&quot;], [&quot;Robert Williams&quot;, &quot;Owner of the Warehouse and the Music Box&quot;], [&quot;Ron Hardy&quot;, &quot;Music Box DJ&quot;], [&quot;Jesse Saunders&quot;, &quot;“On and On”, 1984&quot;]], &quot;places&quot;: [[&quot;The Warehouse, 206 S Jefferson St&quot;, &quot;1977–82&quot;], [&quot;The Power Plant&quot;, &quot;From 1982&quot;], [&quot;The Music Box&quot;, &quot;1983–88&quot;]]}, &quot;atlantic&quot;: {&quot;body&quot;: [&quot;House reached Britain on imported 12-inches, pirate radio and word of mouth. Marshall Jefferson’s “Move Your Body” did more than most to kick it off, played first by London’s pirate stations and then by club DJs.&quot;, &quot;In 1986, London Records released The House Sound of Chicago, compiled by Pete Tong from mostly DJ International tracks. It stayed in the album charts into 1987. Farley “Jackmaster” Funk’s “Love Can’t Turn Around” had already reached the top ten.&quot;, &quot;In January 1987, Steve “Silk” Hurley’s “Jack Your Body” became the UK’s first house number one, and the first number one to sell mostly on 12-inch. Up in Manchester, the Haçienda’s Friday night, Nude, was already playing these records.&quot;], &quot;quote&quot;: {&quot;text&quot;: &quot;Chicago is currently alive with the cult of House.&quot;, &quot;who&quot;: &quot;Sleeve notes, The House Sound of Chicago (London Records, 1986)&quot;}, &quot;people&quot;: [[&quot;Marshall Jefferson&quot;, &quot;“Move Your Body”&quot;], [&quot;Farley “Jackmaster” Funk&quot;, &quot;“Love Can’t Turn Around”&quot;], [&quot;Steve “Silk” Hurley&quot;, &quot;First UK house number one&quot;], [&quot;Pete Tong&quot;, &quot;Compiled The House Sound of Chicago&quot;]], &quot;places&quot;: [[&quot;London pirate radio&quot;, &quot;1986&quot;], [&quot;Trax and DJ International labels&quot;, &quot;Chicago&quot;], [&quot;The Haçienda’s Nude night, Manchester&quot;, &quot;From 1986&quot;]]}, &quot;hacienda&quot;: {&quot;body&quot;: [&quot;Factory Records and New Order opened the Haçienda on 21 May 1982, in a former yacht showroom on Whitworth Street West with an interior by Ben Kelly. For its first years it was mostly a gig venue, and it often lost money.&quot;, &quot;That changed in 1986, when Mike Pickering’s Friday night, Nude, started playing house, with queues around the block. In July 1988, Pickering and Jon DaSilva launched Hot, an Ibiza-inspired acid house night (complete with a swimming pool), and Graeme Park joined Pickering at Nude.&quot;, &quot;Acid house, ecstasy and a new, communal way of dancing turned the club into the centre of Manchester’s scene and drew bands into it too. The Haçienda closed in 1997, and flats now stand on the site.&quot;], &quot;quote&quot;: {&quot;text&quot;: &quot;The Hacienda must be built.&quot;, &quot;who&quot;: &quot;Ivan Chtcheglov, Formulary for a New Urbanism (1953), the line that gave the club its name&quot;}, &quot;people&quot;: [[&quot;Tony Wilson&quot;, &quot;Factory Records, club founder&quot;], [&quot;Mike Pickering&quot;, &quot;Nude, Hot&quot;], [&quot;Graeme Park&quot;, &quot;Nude resident&quot;], [&quot;Jon DaSilva&quot;, &quot;Hot&quot;]], &quot;places&quot;: [[&quot;The Haçienda, Whitworth Street West&quot;, &quot;1982–97&quot;], [&quot;Nude, Fridays&quot;, &quot;From 1986&quot;], [&quot;Hot&quot;, &quot;From July 1988&quot;]]}, &quot;rave&quot;: {&quot;body&quot;: [&quot;As acid house spread, the parties moved out of licensed clubs into empty warehouses, mills and fields. Just north of Manchester, a small Blackburn collective including Tommy Smith, Tony Creft and Neil Shackleton ran warehouse parties through 1989 and into 1990, drawing thousands from across the north.&quot;, &quot;The authorities pushed back. Police raided a 10,000-strong rave at Nelson in 1990, and new laws that year raised the penalties for unlicensed parties. Tommy Smith even defended the scene on Granada TV, in a debate hosted by Tony Wilson.&quot;, &quot;Meanwhile, the music kept splitting into hardcore, breakbeat and techno, and free parties grew until the huge Castlemorton Common gathering in 1992. That led to the 1994 law in the B-sides.&quot;], &quot;quote&quot;: {&quot;text&quot;: &quot;The 90s belong here in Blackburn.&quot;, &quot;who&quot;: &quot;A Blackburn rave fanzine of the time, quoted in the Guardian’s “Pills, mills and bellyaches”&quot;}, &quot;people&quot;: [[&quot;Tommy Smith&quot;, &quot;Blackburn spokesman&quot;], [&quot;Tony Creft&quot;, &quot;Found the venues&quot;], [&quot;Neil Shackleton&quot;, &quot;Blackburn organiser&quot;], [&quot;Tony Wilson&quot;, &quot;Hosted the TV debate&quot;]], &quot;places&quot;: [[&quot;Blackburn and East Lancashire warehouses&quot;, &quot;1989–90&quot;], [&quot;Nelson&quot;, &quot;1990&quot;], [&quot;Castlemorton Common&quot;, &quot;1992&quot;]]}};
+  STORIES.forEach(function (s) { var b = STORY_BODY[s.id]; if (b) { s.body = b.body; s.quote = b.quote; s.people = b.people; s.places = b.places; } });
+  // B-sides: stories beyond the four timeline chapters (carousel under the timeline)
+  var BSIDES = [
+    {&quot;id&quot;: &quot;detroit&quot;, &quot;year&quot;: &quot;1985–88&quot;, &quot;eyebrow&quot;: &quot;THE SISTER CITY&quot;, &quot;title&quot;: &quot;Detroit: techno answers house&quot;, &quot;intro&quot;: &quot;Three school friends from Belleville, near Detroit (Juan Atkins, Derrick May and Kevin Saunderson), built a colder, futuristic sound from synths and drum machines, while swapping ideas with Chicago’s house scene.&quot;, &quot;fact&quot;: &quot;In 1988, a UK music entrepreneur approached the trio about licensing their records for Britain.&quot;, &quot;why&quot;: &quot;Manchester never had to choose. House’s warmth and techno’s machine edge sit side by side in the city’s DJ sets and productions.&quot;, &quot;image&quot;: IMG.doors},
+    {&quot;id&quot;: &quot;madchester&quot;, &quot;year&quot;: &quot;1989–90&quot;, &quot;eyebrow&quot;: &quot;INDIE MEETS ACID HOUSE&quot;, &quot;title&quot;: &quot;Madchester: guitar bands find the dancefloor&quot;, &quot;intro&quot;: &quot;Bands who spent their nights at the Haçienda, including the Stone Roses, Happy Mondays and Inspiral Carpets, folded acid house grooves into indie guitar music, while 808 State pushed the electronic side further.&quot;, &quot;fact&quot;: &quot;The name comes from Happy Mondays’ 1989 EP, Madchester Rave On.&quot;, &quot;why&quot;: &quot;It proved a club scene could change the city’s bands, not just its nights out, and that crossover still shapes Manchester line-ups.&quot;, &quot;image&quot;: IMG.stage},
+    {&quot;id&quot;: &quot;flesh&quot;, &quot;year&quot;: &quot;1991–96&quot;, &quot;eyebrow&quot;: &quot;QUEER NIGHTS, BIG ROOM&quot;, &quot;title&quot;: &quot;Flesh: the Haçienda’s queer night&quot;, &quot;intro&quot;: &quot;Launched in October 1991 by Paul Cons and Lucy Scher, Flesh filled the Haçienda with Manchester’s gay and lesbian clubbers every month, announced by a bold poster campaign across the city.&quot;, &quot;fact&quot;: &quot;Flesh ran from October 1991 to October 1996 and became the Haçienda’s most profitable regular night.&quot;, &quot;why&quot;: &quot;It reconnected house with its queer Chicago roots and helped build a confident, visible gay scene in Manchester.&quot;, &quot;image&quot;: IMG.crowd},
+    {&quot;id&quot;: &quot;law1994&quot;, &quot;year&quot;: &quot;1994&quot;, &quot;eyebrow&quot;: &quot;RAVE ON TRIAL&quot;, &quot;title&quot;: &quot;The law that named “repetitive beats”&quot;, &quot;intro&quot;: &quot;After huge free parties like Castlemorton Common in 1992, the Criminal Justice and Public Order Act gave police new powers to stop outdoor raves of 100 or more people.&quot;, &quot;fact&quot;: &quot;The Act describes rave music as sounds “wholly or predominantly characterised by the emission of a succession of repetitive beats”.&quot;, &quot;why&quot;: &quot;Pushed out of fields, much of the scene moved into licensed clubs, which opened the club era that shaped Manchester’s late-90s nights.&quot;, &quot;image&quot;: IMG.doors},
+    {&quot;id&quot;: &quot;clubs90s&quot;, &quot;year&quot;: &quot;1994–98&quot;, &quot;eyebrow&quot;: &quot;AFTER THE HAÇIENDA&quot;, &quot;title&quot;: &quot;Sankeys, Bugged Out! and the Electric Chair&quot;, &quot;intro&quot;: &quot;As the Haçienda struggled, new nights found new rooms. Sankeys Soap opened in an old Ancoats soap mill in 1994, and the Electric Chair started in 1995 with a mixed, come-as-you-are dancefloor.&quot;, &quot;fact&quot;: &quot;Sankeys nearly went bust in its first six months. Then Bugged Out! started there in November 1994.&quot;, &quot;why&quot;: &quot;Rough, independent rooms kept Manchester’s club culture underground, a model today’s warehouse and DIY nights still follow.&quot;, &quot;image&quot;: IMG.stage},
+    {&quot;id&quot;: &quot;whp&quot;, &quot;year&quot;: &quot;2006–now&quot;, &quot;eyebrow&quot;: &quot;THE STORY CONTINUES&quot;, &quot;title&quot;: &quot;The Warehouse Project: the rave goes seasonal&quot;, &quot;intro&quot;: &quot;Started in 2006 in the disused Boddingtons Brewery, WHP runs as a season rather than a year-round club. It moved to Store Street under Piccadilly station, then settled at Depot Mayfield in 2019.&quot;, &quot;fact&quot;: &quot;Store Street, a former air-raid shelter, was WHP’s home for 10 of its first 13 years.&quot;, &quot;why&quot;: &quot;It’s the clearest line from the rave era to now: industrial spaces, a yearly ritual, and a city that still treats a night out as an event.&quot;, &quot;image&quot;: IMG.crowd}
+  ];
+  var ALL_STORIES = STORIES.concat(BSIDES);
 
   var ARTISTS = [
     { id: &quot;frankie&quot;, initials: &quot;FK&quot;, name: &quot;Frankie Knuckles&quot;, role: &quot;Chicago pioneer · soulful house&quot;,
@@ -860,18 +897,25 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
       &#x27;&lt;button class=&quot;event-open&quot; aria-label=&quot;Open &#x27; + e.title + &#x27;&quot;&gt;→&lt;/button&gt;&lt;/article&gt;&#x27;;
   }
 
+  function listCard(label, rows) {
+    if (!rows || !rows.length) return &quot;&quot;;
+    return &#x27;&lt;div class=&quot;list-card&quot;&gt;&lt;span&gt;&#x27; + label + &quot;&lt;/span&gt;&lt;ul&gt;&quot; + rows.map(function (r) {
+      return &quot;&lt;li&gt;&lt;b&gt;&quot; + r[0] + &quot;&lt;/b&gt;&lt;small&gt;&quot; + r[1] + &quot;&lt;/small&gt;&lt;/li&gt;&quot;;
+    }).join(&quot;&quot;) + &quot;&lt;/ul&gt;&lt;/div&gt;&quot;;
+  }
+
   function storyDetail(s) {
     return &#x27;&lt;article class=&quot;story-detail&quot;&gt;&lt;button class=&quot;back-link&quot; &#x27; + act(&quot;back&quot;) + &quot;&gt;← Back to timeline&lt;/button&gt;&quot; +
       &#x27;&lt;div class=&quot;story-hero&quot;&gt;&lt;img src=&quot;&#x27; + s.image + &#x27;&quot; alt=&quot;Club crowd used as an atmospheric editorial image&quot;&gt;&#x27; +
       &#x27;&lt;div class=&quot;story-hero-copy&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27; / VERIFIED HISTORY&lt;/span&gt;&lt;p class=&quot;eyebrow&quot;&gt;&#x27; + s.eyebrow + &quot;&lt;/p&gt;&lt;h1&gt;&quot; + s.title + &quot;&lt;/h1&gt;&lt;/div&gt;&lt;/div&gt;&quot; +
       &#x27;&lt;div class=&quot;article-grid content-wrap&quot;&gt;&lt;div&gt;&#x27; +
       &#x27;&lt;p class=&quot;standfirst&quot;&gt;&#x27; + s.intro + &quot;&lt;/p&gt;&quot; +
-      &quot;&lt;p&gt;House music was not invented by a single record or in a single evening. It developed through DJs, dancers, producers, record shops and independent labels. The story matters because the culture around the music—who made it, where it was heard and who found freedom in it—is inseparable from the sound.&lt;/p&gt;&quot; +
-      &quot;&lt;blockquote&gt;“The dancefloor is part of the archive. Every generation hears these records differently.”&lt;/blockquote&gt;&quot; +
-      &quot;&lt;p&gt;These chapters use concise, established historical context. First-hand memories live separately, in the FrequencyFiles documentary at the end of the History timeline.&lt;/p&gt;&quot; +
+      (s.body ? &quot;&lt;p&gt;&quot; + s.body.join(&quot;&lt;/p&gt;&lt;p&gt;&quot;) + &quot;&lt;/p&gt;&quot; : &quot;&quot;) +
+      (s.quote ? &#x27;&lt;blockquote class=&quot;ff-quote&quot;&gt;“&#x27; + s.quote.text + &quot;”&lt;cite&gt;&quot; + s.quote.who + &quot;&lt;/cite&gt;&lt;/blockquote&gt;&quot; : &quot;&quot;) +
       &quot;&lt;/div&gt;&lt;aside&gt;&quot; +
       &#x27;&lt;div class=&quot;fact-box&quot;&gt;&lt;span&gt;THE SHORT VERSION&lt;/span&gt;&lt;strong&gt;&#x27; + s.fact + &quot;&lt;/strong&gt;&lt;/div&gt;&quot; +
-      &#x27;&lt;div class=&quot;why-card&quot;&gt;&lt;span&gt;WHY IT MATTERS&lt;/span&gt;&lt;p&gt;&#x27; + s.why + &quot;&lt;/p&gt;&lt;/div&gt;&quot; + saveButton(s.id) +
+      &#x27;&lt;div class=&quot;why-card&quot;&gt;&lt;span&gt;WHY IT MATTERS&lt;/span&gt;&lt;p&gt;&#x27; + s.why + &quot;&lt;/p&gt;&lt;/div&gt;&quot; +
+      listCard(&quot;KEY PEOPLE&quot;, s.people) + listCard(&quot;PLACES&quot;, s.places) + saveButton(s.id) +
       &quot;&lt;/aside&gt;&lt;/div&gt;&quot; +
       &#x27;&lt;div class=&quot;continue-panel&quot;&gt;&lt;span&gt;KEEP DIGGING&lt;/span&gt;&lt;h2&gt;Follow the records north.&lt;/h2&gt;&lt;button class=&quot;button orange&quot; &#x27; + act(&quot;nav&quot;, &quot;listen&quot;) + &quot;&gt;Explore essential tracks →&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;&quot;;
   }
@@ -1210,6 +1254,11 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
           &#x27;&lt;div class=&quot;mini-fact&quot;&gt;&lt;b&gt;FACT CHECK&lt;/b&gt;&lt;span&gt;&#x27; + s.fact + &quot;&lt;/span&gt;&lt;/div&gt;&quot; +
           &#x27;&lt;button class=&quot;text-link&quot; &#x27; + act(&quot;open-story&quot;, s.id) + &quot;&gt;Continue exploring →&lt;/button&gt;&quot; + saveButton(s.id) + &quot;&lt;/div&gt;&lt;/article&gt;&quot;;
       }).join(&quot;&quot;) + &quot;&lt;/div&gt;&quot; +
+      &#x27;&lt;section class=&quot;bsides&quot; aria-labelledby=&quot;bsides-h&quot;&gt;&lt;div class=&quot;content-wrap&quot;&gt;&lt;h2 class=&quot;bsides-title&quot; id=&quot;bsides-h&quot;&gt;B-sides&lt;/h2&gt;&#x27; +
+      &#x27;&lt;div class=&quot;bsides-track&quot;&gt;&#x27; + BSIDES.map(function (s) {
+        return &#x27;&lt;button class=&quot;bside-card&quot; &#x27; + act(&quot;open-story&quot;, s.id) + &#x27;&gt;&lt;img src=&quot;&#x27; + s.image + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot;&gt;&#x27; +
+          &#x27;&lt;span class=&quot;bside-copy&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27;&lt;/span&gt;&lt;span class=&quot;eyebrow&quot;&gt;&#x27; + s.eyebrow + &#x27;&lt;/span&gt;&lt;span class=&quot;bside-title&quot;&gt;&#x27; + s.title + &quot;&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;&quot;;
+      }).join(&quot;&quot;) + &quot;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&quot; +
       &#x27;&lt;section class=&quot;oral-history doc&quot;&gt;&lt;div class=&quot;content-wrap&quot;&gt;&lt;span&gt;ORAL HISTORY / DOCUMENTARY&lt;/span&gt;&#x27; +
       &quot;&lt;h2&gt;FrequencyFiles&lt;br&gt;Session 1&lt;/h2&gt;&quot; +
       &#x27;&lt;p class=&quot;doc-sub&quot;&gt;Uncovers the untold stories of the 1990s rave scene.&lt;/p&gt;&#x27; +
@@ -1266,7 +1315,7 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 
   function savedView() {
     var items = [].concat(
-      STORIES.filter(function (s) { return state.saved.indexOf(s.id) &gt; -1; }).map(function (s) { return { id: s.id, type: &quot;story&quot;, title: s.title, meta: s.year }; }),
+      ALL_STORIES.filter(function (s) { return state.saved.indexOf(s.id) &gt; -1; }).map(function (s) { return { id: s.id, type: &quot;story&quot;, title: s.title, meta: s.year }; }),
       ARTISTS.filter(function (a) { return state.saved.indexOf(a.id) &gt; -1; }).map(function (a) { return { id: a.id, type: &quot;artist&quot;, title: a.name, meta: a.role }; }),
       EVENTS.filter(function (e) { return state.saved.indexOf(e.id) &gt; -1; }).map(function (e) { return { id: e.id, type: &quot;event&quot;, title: e.title, meta: e.date + &quot; &quot; + e.month + &quot; · &quot; + e.venue }; })
     );
@@ -2731,7 +2780,7 @@ const listen = {
 
   function renderMain() {
     if (state.detail &amp;&amp; state.detail.type === &quot;story&quot;) {
-      var s = STORIES.filter(function (x) { return x.id === state.detail.id; })[0];
+      var s = ALL_STORIES.filter(function (x) { return x.id === state.detail.id; })[0];
       if (s) return storyDetail(s);
     }
     if (state.detail &amp;&amp; state.detail.type === &quot;event&quot;) {
