@@ -547,7 +547,6 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bside-fact{border-top:1.5px solid #454d43;padding-top:9px;display:grid;gap:5px}
 .bside-fact b{letter-spacing:.12em;font-size:9px;font-weight:700}
 .bside-fact span{font:600 14px/1.25 Oswald}
-.bside-read{margin-top:auto;align-self:flex-start;background:#454d43;color:#fffdf8;border:0;padding:10px 14px;font:700 11px/1 &#x27;DM Sans&#x27;,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.bside-front img,.bside-inner{transition:none}}
 &lt;/style&gt;
 &lt;style id=&quot;ff-motion-2&quot;&gt;
@@ -578,15 +577,14 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 &lt;/head&gt;
 &lt;body&gt;
 &lt;script id=&quot;ff-bsides&quot;&gt;
-/* B-sides: tap a card to flip it to its story; tap again to flip back */
+/* B-sides: tap a card to flip it to its facts; tap again to flip back */
 document.addEventListener(&quot;click&quot;, function (ev) {
   var card = ev.target.closest &amp;&amp; ev.target.closest(&quot;.bside-card&quot;);
-  if (!card || ev.target.closest(&quot;.bside-read&quot;)) return;
+  if (!card) return;
   var on = card.classList.toggle(&quot;is-flipped&quot;);
-  var front = card.querySelector(&quot;.bside-front&quot;), back = card.querySelector(&quot;.bside-back&quot;), read = card.querySelector(&quot;.bside-read&quot;);
+  var front = card.querySelector(&quot;.bside-front&quot;), back = card.querySelector(&quot;.bside-back&quot;);
   front.setAttribute(&quot;aria-pressed&quot;, String(on));
   back.setAttribute(&quot;aria-hidden&quot;, String(!on));
-  read.tabIndex = on ? 0 : -1;
 });
 &lt;/script&gt;
 &lt;script id=&quot;ff-motion-2-js&quot;&gt;
@@ -786,7 +784,6 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     {&quot;id&quot;: &quot;clubs90s&quot;, &quot;year&quot;: &quot;1994–98&quot;, &quot;eyebrow&quot;: &quot;AFTER THE HAÇIENDA&quot;, &quot;title&quot;: &quot;Sankeys, Bugged Out! and the Electric Chair&quot;, &quot;intro&quot;: &quot;As the Haçienda struggled, new nights found new rooms. Sankeys Soap opened in an old Ancoats soap mill in 1994, and the Electric Chair started in 1995 with a mixed, come-as-you-are dancefloor.&quot;, &quot;fact&quot;: &quot;Sankeys nearly went bust in its first six months. Then Bugged Out! started there in November 1994.&quot;, &quot;why&quot;: &quot;Rough, independent rooms kept Manchester’s club culture underground, a model today’s warehouse and DIY nights still follow.&quot;, &quot;image&quot;: IMG.stage},
     {&quot;id&quot;: &quot;whp&quot;, &quot;year&quot;: &quot;2006–now&quot;, &quot;eyebrow&quot;: &quot;THE STORY CONTINUES&quot;, &quot;title&quot;: &quot;The Warehouse Project: the rave goes seasonal&quot;, &quot;intro&quot;: &quot;Started in 2006 in the disused Boddingtons Brewery, WHP runs as a season rather than a year-round club. It moved to Store Street under Piccadilly station, then settled at Depot Mayfield in 2019.&quot;, &quot;fact&quot;: &quot;Store Street, a former air-raid shelter, was WHP’s home for 10 of its first 13 years.&quot;, &quot;why&quot;: &quot;It’s the clearest line from the rave era to now: industrial spaces, a yearly ritual, and a city that still treats a night out as an event.&quot;, &quot;image&quot;: IMG.crowd}
   ];
-  var ALL_STORIES = STORIES.concat(BSIDES);
 
   var ARTISTS = [
     { id: &quot;frankie&quot;, initials: &quot;FK&quot;, name: &quot;Frankie Knuckles&quot;, role: &quot;Chicago pioneer · soulful house&quot;,
@@ -1414,8 +1411,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
           &#x27;&lt;button class=&quot;bside-face bside-front&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-label=&quot;Flip card: &#x27; + s.title + &#x27;&quot;&gt;&lt;img src=&quot;&#x27; + s.image + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot;&gt;&#x27; +
           &#x27;&lt;span class=&quot;bside-copy&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27;&lt;/span&gt;&lt;span class=&quot;eyebrow&quot;&gt;&#x27; + s.eyebrow + &#x27;&lt;/span&gt;&lt;span class=&quot;bside-title&quot;&gt;&#x27; + s.title + &quot;&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;&quot; +
           &#x27;&lt;div class=&quot;bside-face bside-back&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27;&lt;/span&gt;&lt;p class=&quot;bside-intro&quot;&gt;&#x27; + s.intro + &quot;&lt;/p&gt;&quot; +
-          &#x27;&lt;div class=&quot;bside-fact&quot;&gt;&lt;b&gt;THE SHORT VERSION&lt;/b&gt;&lt;span&gt;&#x27; + s.fact + &quot;&lt;/span&gt;&lt;/div&gt;&quot; +
-          &#x27;&lt;button class=&quot;bside-read&quot; type=&quot;button&quot; tabindex=&quot;-1&quot; &#x27; + act(&quot;open-story&quot;, s.id) + &quot;&gt;Read full story →&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&quot;;
+          &#x27;&lt;div class=&quot;bside-fact&quot;&gt;&lt;b&gt;THE SHORT VERSION&lt;/b&gt;&lt;span&gt;&#x27; + s.fact + &quot;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&quot;;
       }).join(&quot;&quot;) + &quot;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&quot; +
       &#x27;&lt;section class=&quot;oral-history doc&quot;&gt;&lt;div class=&quot;content-wrap&quot;&gt;&lt;span&gt;ORAL HISTORY / DOCUMENTARY&lt;/span&gt;&#x27; +
       &quot;&lt;h2&gt;FrequencyFiles&lt;br&gt;Session 1&lt;/h2&gt;&quot; +
@@ -1473,7 +1469,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
 
   function savedView() {
     var items = [].concat(
-      ALL_STORIES.filter(function (s) { return state.saved.indexOf(s.id) &gt; -1; }).map(function (s) { return { id: s.id, type: &quot;story&quot;, title: s.title, meta: s.year }; }),
+      STORIES.filter(function (s) { return state.saved.indexOf(s.id) &gt; -1; }).map(function (s) { return { id: s.id, type: &quot;story&quot;, title: s.title, meta: s.year }; }),
       ARTISTS.filter(function (a) { return state.saved.indexOf(a.id) &gt; -1; }).map(function (a) { return { id: a.id, type: &quot;artist&quot;, title: a.name, meta: a.role }; }),
       EVENTS.filter(function (e) { return state.saved.indexOf(e.id) &gt; -1; }).map(function (e) { return { id: e.id, type: &quot;event&quot;, title: e.title, meta: e.date + &quot; &quot; + e.month + &quot; · &quot; + e.venue }; })
     );
@@ -2938,7 +2934,7 @@ const listen = {
 
   function renderMain() {
     if (state.detail &amp;&amp; state.detail.type === &quot;story&quot;) {
-      var s = ALL_STORIES.filter(function (x) { return x.id === state.detail.id; })[0];
+      var s = STORIES.filter(function (x) { return x.id === state.detail.id; })[0];
       if (s) return storyDetail(s);
     }
     if (state.detail &amp;&amp; state.detail.type === &quot;event&quot;) {

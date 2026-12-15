@@ -460,7 +460,6 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bside-fact{border-top:1.5px solid #454d43;padding-top:9px;display:grid;gap:5px}
 .bside-fact b{letter-spacing:.12em;font-size:9px;font-weight:700}
 .bside-fact span{font:600 14px/1.25 Oswald}
-.bside-read{margin-top:auto;align-self:flex-start;background:#454d43;color:#fffdf8;border:0;padding:10px 14px;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.bside-front img,.bside-inner{transition:none}}
 </style>
 <style id="ff-motion-2">
@@ -490,15 +489,14 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 </head>
 <body>
 <script id="ff-bsides">
-/* B-sides: tap a card to flip it to its story; tap again to flip back */
+/* B-sides: tap a card to flip it to its facts; tap again to flip back */
 document.addEventListener("click", function (ev) {
   var card = ev.target.closest && ev.target.closest(".bside-card");
-  if (!card || ev.target.closest(".bside-read")) return;
+  if (!card) return;
   var on = card.classList.toggle("is-flipped");
-  var front = card.querySelector(".bside-front"), back = card.querySelector(".bside-back"), read = card.querySelector(".bside-read");
+  var front = card.querySelector(".bside-front"), back = card.querySelector(".bside-back");
   front.setAttribute("aria-pressed", String(on));
   back.setAttribute("aria-hidden", String(!on));
-  read.tabIndex = on ? 0 : -1;
 });
 </script>
 <script id="ff-motion-2-js">
@@ -698,7 +696,6 @@ document.addEventListener("click", function (ev) {
     {"id": "clubs90s", "year": "1994–98", "eyebrow": "AFTER THE HAÇIENDA", "title": "Sankeys, Bugged Out! and the Electric Chair", "intro": "As the Haçienda struggled, new nights found new rooms. Sankeys Soap opened in an old Ancoats soap mill in 1994, and the Electric Chair started in 1995 with a mixed, come-as-you-are dancefloor.", "fact": "Sankeys nearly went bust in its first six months. Then Bugged Out! started there in November 1994.", "why": "Rough, independent rooms kept Manchester’s club culture underground, a model today’s warehouse and DIY nights still follow.", "image": IMG.stage},
     {"id": "whp", "year": "2006–now", "eyebrow": "THE STORY CONTINUES", "title": "The Warehouse Project: the rave goes seasonal", "intro": "Started in 2006 in the disused Boddingtons Brewery, WHP runs as a season rather than a year-round club. It moved to Store Street under Piccadilly station, then settled at Depot Mayfield in 2019.", "fact": "Store Street, a former air-raid shelter, was WHP’s home for 10 of its first 13 years.", "why": "It’s the clearest line from the rave era to now: industrial spaces, a yearly ritual, and a city that still treats a night out as an event.", "image": IMG.crowd}
   ];
-  var ALL_STORIES = STORIES.concat(BSIDES);
 
   var ARTISTS = [
     { id: "frankie", initials: "FK", name: "Frankie Knuckles", role: "Chicago pioneer · soulful house",
@@ -1326,8 +1323,7 @@ document.addEventListener("click", function (ev) {
           '<button class="bside-face bside-front" type="button" aria-pressed="false" aria-label="Flip card: ' + s.title + '"><img src="' + s.image + '" alt="" loading="lazy">' +
           '<span class="bside-copy"><span class="tape">' + s.year + '</span><span class="eyebrow">' + s.eyebrow + '</span><span class="bside-title">' + s.title + "</span></span></button>" +
           '<div class="bside-face bside-back" aria-hidden="true"><span class="tape">' + s.year + '</span><p class="bside-intro">' + s.intro + "</p>" +
-          '<div class="bside-fact"><b>THE SHORT VERSION</b><span>' + s.fact + "</span></div>" +
-          '<button class="bside-read" type="button" tabindex="-1" ' + act("open-story", s.id) + ">Read full story →</button></div></div></div>";
+          '<div class="bside-fact"><b>THE SHORT VERSION</b><span>' + s.fact + "</span></div></div></div></div>";
       }).join("") + "</div></div></section>" +
       '<section class="oral-history doc"><div class="content-wrap"><span>ORAL HISTORY / DOCUMENTARY</span>' +
       "<h2>FrequencyFiles<br>Session 1</h2>" +
@@ -1385,7 +1381,7 @@ document.addEventListener("click", function (ev) {
 
   function savedView() {
     var items = [].concat(
-      ALL_STORIES.filter(function (s) { return state.saved.indexOf(s.id) > -1; }).map(function (s) { return { id: s.id, type: "story", title: s.title, meta: s.year }; }),
+      STORIES.filter(function (s) { return state.saved.indexOf(s.id) > -1; }).map(function (s) { return { id: s.id, type: "story", title: s.title, meta: s.year }; }),
       ARTISTS.filter(function (a) { return state.saved.indexOf(a.id) > -1; }).map(function (a) { return { id: a.id, type: "artist", title: a.name, meta: a.role }; }),
       EVENTS.filter(function (e) { return state.saved.indexOf(e.id) > -1; }).map(function (e) { return { id: e.id, type: "event", title: e.title, meta: e.date + " " + e.month + " · " + e.venue }; })
     );
@@ -2850,7 +2846,7 @@ const listen = {
 
   function renderMain() {
     if (state.detail && state.detail.type === "story") {
-      var s = ALL_STORIES.filter(function (x) { return x.id === state.detail.id; })[0];
+      var s = STORIES.filter(function (x) { return x.id === state.detail.id; })[0];
       if (s) return storyDetail(s);
     }
     if (state.detail && state.detail.type === "event") {
