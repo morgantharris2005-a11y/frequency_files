@@ -486,6 +486,11 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
   .ff-eq i{animation:none;transform:scaleY(.7)}
 }
 </style>
+<style id="ff-vinyl-hole">
+.head-label{position:absolute;z-index:2;width:34%;height:34%;pointer-events:none;overflow:visible}
+.head-label text{font:700 11px Oswald,sans-serif;fill:#454d43;letter-spacing:.02em}
+.head-hole{position:absolute;z-index:3;width:12px;height:12px;border-radius:50%;background:#fffdf8;box-shadow:inset 0 0 0 1.5px #454d43;pointer-events:none}
+</style>
 </head>
 <body>
 <script id="ff-bsides">
@@ -2658,7 +2663,7 @@ const listen = {
   stop,
   render(originalArtists, extraHtml) {
     const artists = artistNames.map(name => originalArtists.find(artist => artist.name === name) ?? additions.find(artist => artist.name === name));
-    return `<div class="page listen-page"><div class="listen-head content-wrap"><p class="eyebrow">ESSENTIAL RECORDS / 001</p><h1>TRAIN<br>YOUR <em>EARS.</em></h1><div class="record-stage" role="button" tabindex="0" aria-label="Scratch the record: tap, or swipe left and right" title="Tap or swipe to scratch"><div class="head-record"><span>LISTEN<br>CLOSELY</span></div></div></div><section class="trail-section content-wrap"><div class="section-title"><span class="eyebrow">CURATED ROUTE</span><h2>Your first steps into house.</h2></div><div class="artist-grid">${artists.map((artist, i) => {
+    return `<div class="page listen-page"><div class="listen-head content-wrap"><p class="eyebrow">ESSENTIAL RECORDS / 001</p><h1>TRAIN<br>YOUR <em>EARS.</em></h1><div class="record-stage" role="button" tabindex="0" aria-label="Scratch the record: tap, or swipe left and right" title="Tap or swipe to scratch"><div class="head-record"><svg class="head-label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ff-label-path" d="M50,50 m-31,0 a31,31 0 1,1 62,0 a31,31 0 1,1 -62,0"/></defs><text><textPath href="#ff-label-path" textLength="194" lengthAdjust="spacing">LISTEN CLOSELY •</textPath></text></svg><i class="head-hole" aria-hidden="true"></i></div></div></div><section class="trail-section content-wrap"><div class="section-title"><span class="eyebrow">CURATED ROUTE</span><h2>Your first steps into house.</h2></div><div class="artist-grid">${artists.map((artist, i) => {
       const id = `artist-${i}`;
       return `<article class="artist-card"><div class="artist-mark">${escape(artist.initials)}<span>33⅓</span></div><div class="artist-content"><p class="eyebrow">${escape(artist.role)}</p><h2>${escape(artist.name)}</h2><p>${escape(artist.bio)}</p><div class="essential-track"><span>ESSENTIAL TRACK</span><h3>${escape(artist.track)}</h3><p>${escape(artist.note)}</p></div><button class="ff-control" data-ff="toggle" data-group="${id}" data-ff-key="toggle-${id}" aria-expanded="${group(id).open}" aria-controls="tracks-${id}">${group(id).open ? 'Hide tracks' : 'Listen'}</button></div><div class="ff-artist-results" id="tracks-${id}">${list(id)}</div></article>`;
     }).join('')}</div><p class="ff-credit">30-second previews courtesy of Apple Music</p></section><section class="ff-trail-section content-wrap"><div class="section-title"><span class="eyebrow">FOLLOW THE SOUND</span><h2>Listening trails</h2></div><div class="ff-trails">${trails.map((trail, i) => {
