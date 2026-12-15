@@ -537,9 +537,138 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bside-title{display:block;font:700 24px/1.02 Oswald;text-transform:uppercase;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.bside-card img{transition:none}}
 &lt;/style&gt;
+&lt;style id=&quot;ff-motion-2&quot;&gt;
+/* Listen page uses the app&#x27;s cream, like every other page */
+.listen-page{background:#fffdf8}
+/* cards rise in: hidden state only exists while JS is animating it */
+.ff-rise{opacity:0;translate:0 16px}
+.ff-rise.ff-in{opacity:1;translate:0 0;transition:opacity .45s ease,translate .45s cubic-bezier(.25,1,.5,1);transition-delay:var(--ff-d,0ms)}
+/* press feedback: a 2% dip while pressed */
+button:not(.ff-deck):not(.tl-thumb):not(.tl-dot),a.button,.event-card,.bside-card{transition:scale .12s ease}
+button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):active,a.button:active,.event-card:active,.bside-card:active{scale:.98}
+/* equaliser beside the playing track */
+.ff-eq{display:inline-flex;align-items:flex-end;gap:2px;width:14px;height:12px;margin-right:6px;vertical-align:-1px}
+.ff-eq i{flex:1;background:#f87525;height:100%;transform-origin:bottom;animation:ff-eq .9s ease-in-out infinite}
+.ff-eq i:nth-child(2){animation-delay:-.3s;animation-duration:.75s}
+.ff-eq i:nth-child(3){animation-delay:-.6s;animation-duration:1.05s}
+@keyframes ff-eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+/* save pop */
+.save-button{position:relative}
+.ff-ring{position:absolute;width:18px;height:18px;border:2px solid #f87525;border-radius:50%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  .ff-rise{opacity:1;translate:none}
+  button,a.button,.event-card,.bside-card{scale:none!important}
+  .ff-eq i{animation:none;transform:scaleY(.7)}
+}
+&lt;/style&gt;
 &lt;style&gt;html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}/* iPhone tab bar: 56pt of tabs + 34pt clear for the home indicator */:root{--tab-h:56px;--safe-b:34px;--nav-h:calc(var(--tab-h) + var(--safe-b))}.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-b);align-items:stretch}.bottom-nav button{justify-content:flex-start;padding-top:9px;gap:4px;font-size:10px;position:relative}.bottom-nav svg{width:24px;height:24px}.app-shell{padding-bottom:var(--nav-h)}.app-shell.has-consent{padding-bottom:calc(var(--nav-h) + var(--consent-h,320px) + 12px)}.consent,.ff-mini{bottom:var(--nav-h)}.toast{bottom:calc(var(--nav-h) + 14px)}.going-panel{padding-bottom:calc(var(--nav-h) + 24px)}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
+&lt;script id=&quot;ff-motion-2-js&quot;&gt;
+/* Rise-in, count-up, equaliser and save pop. All skipped for reduced motion (equaliser shows static bars). */
+(function () {
+  var mq = window.matchMedia &amp;&amp; matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;);
+  function reduced() { return !!(mq &amp;&amp; mq.matches); }
+  var RISE = &quot;.event-card,.bside-card,.timeline-entry,.set-row,.artist-card,.ff-track,.start-card,.fact-box,.why-card,.list-card,.ticket-panel,.saved-grid&gt;*,.ff-trail&quot;;
+  var lastKey = null, io = null, countIO = null, pendingSave = null, counted = {};
+
+  function rise() {
+    if (io) io.disconnect();
+    if (reduced() || !window.IntersectionObserver) return;
+    var els = document.querySelectorAll(&quot;.app-shell main &quot; + RISE.split(&quot;,&quot;).join(&quot;,.app-shell main &quot;));
+    if (!els.length) return;
+    io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        el.style.setProperty(&quot;--ff-d&quot;, Math.min(n++, 4) * 60 + &quot;ms&quot;);
+        el.classList.add(&quot;ff-in&quot;);
+        io.unobserve(el);
+        setTimeout(function () { el.classList.remove(&quot;ff-rise&quot;, &quot;ff-in&quot;); el.style.removeProperty(&quot;--ff-d&quot;); }, 800);
+      });
+    }, { threshold: 0.08 });
+    Array.prototype.forEach.call(els, function (el) {
+      if (el.closest(&quot;.ff-rise&quot;)) return;          // nested card: the parent animates
+      el.classList.add(&quot;ff-rise&quot;);
+      io.observe(el);
+    });
+  }
+
+  function countUp(el) {
+    var m = el.textContent.match(/\d+/);
+    if (!m) return;
+    var n = +m[0], sig = (location.hash || &quot;#home&quot;) + &quot;|&quot; + el.className + &quot;|&quot; + el.textContent;
+    if (!n || counted[sig]) return;
+    counted[sig] = true;
+    if (reduced()) return;
+    var tpl = el.textContent, i = m.index, start = null, dur = Math.min(900, 300 + n * 40);
+    function frame(t) {
+      if (!el.isConnected) return;
+      if (start === null) start = t;
+      var p = Math.min(1, (t - start) / dur), v = Math.round(n * (1 - Math.pow(1 - p, 3)));
+      el.textContent = tpl.slice(0, i) + v + tpl.slice(i + m[0].length);
+      if (p &lt; 1) requestAnimationFrame(frame);
+    }
+    el.textContent = tpl.slice(0, i) + &quot;0&quot; + tpl.slice(i + m[0].length);
+    requestAnimationFrame(frame);
+  }
+  function watchCounts(root) {
+    if (!window.IntersectionObserver) return;
+    if (!countIO) countIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { countIO.unobserve(en.target); countUp(en.target); } });
+    });
+    Array.prototype.forEach.call((root || document).querySelectorAll(&quot;.going-count b,.int-count&quot;), function (el) {
+      if (el.__ffc) return; el.__ffc = true; countIO.observe(el);
+    });
+  }
+
+  function equaliser() {
+    Array.prototype.forEach.call(document.querySelectorAll(&quot;.ff-track&quot;), function (row) {
+      var on = !!row.querySelector(&quot;.ff-cover.is-playing&quot;), info = row.querySelector(&quot;.ff-track-info strong&quot;), eq = row.querySelector(&quot;.ff-eq&quot;);
+      if (on &amp;&amp; info &amp;&amp; !eq) info.insertAdjacentHTML(&quot;afterbegin&quot;, &#x27;&lt;span class=&quot;ff-eq&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&#x27;);
+      if (!on &amp;&amp; eq) eq.remove();
+    });
+    var mini = document.querySelector(&quot;.ff-mini .ff-mini-info strong&quot;);
+    if (mini &amp;&amp; !mini.querySelector(&quot;.ff-eq&quot;)) mini.insertAdjacentHTML(&quot;afterbegin&quot;, &#x27;&lt;span class=&quot;ff-eq&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&#x27;);
+  }
+
+  function savePop() {
+    if (!pendingSave) return;
+    var id = pendingSave; pendingSave = null;
+    if (reduced()) return;
+    Array.prototype.forEach.call(document.querySelectorAll(&#x27;.save-button.active[data-arg=&quot;&#x27; + id + &#x27;&quot;]&#x27;), function (btn) {
+      var svg = btn.querySelector(&quot;svg&quot;); if (!svg) return;
+      var b = btn.getBoundingClientRect(), s = svg.getBoundingClientRect();
+      svg.animate([{ transform: &quot;scale(1)&quot; }, { transform: &quot;scale(1.35)&quot;, offset: .4 }, { transform: &quot;scale(1)&quot; }], { duration: 380, easing: &quot;cubic-bezier(.3,1.6,.5,1)&quot; });
+      var ring = document.createElement(&quot;i&quot;);
+      ring.className = &quot;ff-ring&quot;;
+      ring.style.left = (s.left - b.left + s.width / 2 - 9) + &quot;px&quot;; ring.style.top = (s.top - b.top + s.height / 2 - 9) + &quot;px&quot;;
+      btn.appendChild(ring);
+      var a = ring.animate([{ transform: &quot;scale(.6)&quot;, opacity: 1 }, { transform: &quot;scale(2.2)&quot;, opacity: 0 }], { duration: 450, easing: &quot;ease-out&quot; });
+      a.onfinish = a.oncancel = function () { ring.remove(); };
+    });
+  }
+
+  // remember which save was tapped (before the app re-renders)
+  document.addEventListener(&quot;click&quot;, function (ev) {
+    var b = ev.target.closest &amp;&amp; ev.target.closest(&#x27;[data-act=&quot;save&quot;]&#x27;);
+    if (b &amp;&amp; !b.classList.contains(&quot;active&quot;)) pendingSave = b.getAttribute(&quot;data-arg&quot;);
+  }, true);
+
+  // things drawn outside render(): Listen lists, the mini player, the &quot;who&#x27;s going&quot; sheet
+  new MutationObserver(function () { equaliser(); watchCounts(); }).observe(document.documentElement, { childList: true, subtree: true });
+
+  window.FFMotion = {
+    after: function (key) {
+      var changed = key !== lastKey; lastKey = key;
+      if (changed) rise();
+      savePop();
+      equaliser(); watchCounts();
+    }
+  };
+})();
+&lt;/script&gt;
 &lt;script id=&quot;ff-motion-js&quot;&gt;
 /* Screen change: soft crossfade (old fades out, new fades in with a 1% scale-up, about 0.25s),
    and the orange marker glides to the new tab. Off for reduced motion. */
@@ -2827,8 +2956,10 @@ const listen = {
   }
 
   function render(scrollTop) {
-    if (window.FFWipe &amp;&amp; FFWipe.run(state.view, function () { renderNow(false); })) return;
-    renderNow(scrollTop);
+    var key = state.view + &quot;|&quot; + (state.detail ? state.detail.type + &quot;:&quot; + state.detail.id : &quot;&quot;) + &quot;|&quot; + (state.settingsSub || &quot;&quot;);
+    function after() { if (window.FFMotion) FFMotion.after(key); }
+    if (window.FFWipe &amp;&amp; FFWipe.run(state.view, function () { renderNow(false); after(); })) return;
+    renderNow(scrollTop); after();
   }
   function renderNow(scrollTop) {
     if (!shell) buildShell();
