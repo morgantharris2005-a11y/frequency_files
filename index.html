@@ -498,6 +498,19 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 <style id="ff-home-record">
 .hero-art .record{width:150px;height:150px;top:auto;bottom:-38px;right:-38px;box-shadow:0 0 0 4px #fffdf8,0 12px 28px #000a}
 </style>
+<style id="ff-event-tracks">
+.ev-tracks{border-top:1.5px solid #454d43;margin-top:22px}
+.ev-track{border-bottom:1px solid #454d43;padding:8px 0 12px}
+.ev-play{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:4px 8px;width:100%;background:none;border:0;padding:6px 0 4px;margin:0;text-align:left;color:#454d43;font:inherit;cursor:pointer}
+.ev-play b{color:#f87525;font:700 18px Oswald}
+.ev-meta strong{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.ev-meta small{display:block;font-size:10px;color:#5b6359;margin-top:2px}
+.ev-icon{width:36px;height:36px;border:1.5px solid #454d43;border-radius:50%;display:grid;place-items:center;transition:background .15s,color .15s}
+.ev-track.is-on .ev-icon{background:#f87525;border-color:#f87525;color:#454d43}
+.ev-play:hover .ev-icon{background:#454d43;color:#fffdf8}
+.ev-track.is-on .ev-play:hover .ev-icon{background:#f87525;color:#454d43}
+.ev-apple{display:inline-block;margin-left:43px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#454d43}
+</style>
 </head>
 <body>
 <script id="ff-bsides">
@@ -844,6 +857,19 @@ document.addEventListener("click", function (ev) {
     toastTimer = setTimeout(function () { state.toast = ""; renderLayers(); }, 2400);   // only the overlay: never wipe a form being typed in
   }
   var actions = {
+    evplay: function (arg) {
+      var parts = String(arg).split(":"), p = (EVENT_TRACKS[parts[0]] || [])[+parts[1]];
+      if (!p) return;
+      var key = evKey(p), c = evTrackCache[key];
+      if (c && c.track && FFListen.listen.nowPlaying() === c.track.trackId) { FFListen.listen.stopPreview(); render(); return; }
+      if (!previewsAllowed()) {
+        showToast(state.consent.decided ? "Previews are off. Turn them on in Privacy." : "Accept the cookie banner to play previews.");
+        render(); return;
+      }
+      if (c && c.track) { FFListen.listen.playOne(c.track); return; }
+      if (c && c.status === "loading") return;
+      delete evTrackCache[key]; evFetch(p); render();
+    },
     nav: function (id) { stopSound(true); state.view = id; state.detail = null; state.settingsSub = null; state.confirmClear = false; render(true); },
     settings: function (sub) {
       stopSound(true);
@@ -995,12 +1021,43 @@ document.addEventListener("click", function (ev) {
       '<div class="continue-panel"><span>KEEP DIGGING</span><h2>Follow the records north.</h2><button class="button orange" ' + act("nav", "listen") + ">Explore essential tracks →</button></div></article>";
   }
 
+
+  // ---- Event pages: three tracks matched to the night, played as Apple Music previews ----
+  var EVENT_TRACKS = {"mirrorball": [["Stardust", "Music Sounds Better with You", "Stardust", "Music Sounds Better"], ["Modjo", "Lady (Hear Me Tonight)", "Modjo", "Lady"], ["Spiller", "Groovejet (If This Ain't Love)", "Spiller", "Groovejet"]], "warehouse-tech": [["PAWSA", "Roll Play", "PAWSA", "Roll Play"], ["Green Velvet", "La La Land", "Green Velvet", "La La Land"], ["Patrick Topping", "Be Sharp Say Nowt", "Patrick Topping", "Be Sharp"]], "archive-session": [["Mr. Fingers", "Can You Feel It", "Fingers", "Can You Feel It"], ["Kerri Chandler", "Rain", "Kerri Chandler", "Rain"], ["Ten City", "That's the Way Love Is", "Ten City", "Way Love Is"]], "jack-classics": [["Steve \"Silk\" Hurley", "Jack Your Body", "Hurley", "Jack Your Body"], ["Frankie Knuckles", "Your Love", "Frankie Knuckles", "Your Love"], ["Marshall Jefferson", "Move Your Body", "Marshall Jefferson", "Move Your Body"]], "piano-energy": [["Black Box", "Ride on Time", "Black Box", "Ride on Time"], ["Rhythim Is Rhythim", "Strings of Life", "Rhythim", "Strings of Life"], ["CeCe Peniston", "Finally", "Peniston", "Finally"]], "sunday-soul": [["Joe Smooth", "Promised Land", "Joe Smooth", "Promised Land"], ["Robin S", "Show Me Love", "Robin S", "Show Me Love"], ["Ultra Naté", "Free", "Ultra Nat", "Free"]], "leftfield": [["Phuture", "Acid Tracks", "Phuture", "Acid Tracks"], ["A Guy Called Gerald", "Voodoo Ray", "A Guy Called Gerald", "Voodoo Ray"], ["Hardfloor", "Acperience 1", "Hardfloor", "Acperience"]]};
+  var evTrackCache = {};   // "artist|title" -> { status: loading | ready | none | error, track }
+  function evKey(p) { return p[0] + "|" + p[1]; }
+  function evFetch(p) {
+    var key = evKey(p);
+    if (evTrackCache[key]) return;
+    evTrackCache[key] = { status: "loading" };
+    FFListen.listen.search(p[2] + " " + p[3]).then(function (results) {
+      var t = FFListen.matchTrailTrack(results, p[2], p[3]);
+      evTrackCache[key] = t ? { status: "ready", track: t } : { status: "none" };
+      render();
+    }).catch(function () { evTrackCache[key] = { status: "error" }; render(); });
+  }
+  function evTrackRows(e) {
+    var picks = EVENT_TRACKS[e.id] || [];
+    var now = FFListen.listen.nowPlaying();
+    return picks.map(function (p, i) {
+      if (previewsAllowed()) evFetch(p);
+      var c = evTrackCache[evKey(p)] || {};
+      var on = !!(c.track && now === c.track.trackId);
+      var status = !previewsAllowed() ? "Preview off · allow in Privacy" : c.status === "loading" ? "Finding preview…" :
+        c.status === "none" ? "No preview on Apple Music" : c.status === "error" ? "Couldn’t reach Apple Music · tap to retry" : on ? "Playing preview" : "30-second preview";
+      var url = c.track && c.track.trackViewUrl ? c.track.trackViewUrl : "https://music.apple.com/gb/search?term=" + encodeURIComponent(p[0] + " " + p[1]);
+      return '<div class="ev-track' + (on ? " is-on" : "") + '">' +
+        '<button class="ev-play" ' + act("evplay", e.id + ":" + i) + ' aria-pressed="' + on + '" aria-label="' + (on ? "Stop" : "Play") + " preview: " + p[1] + " by " + p[0] + '">' +
+        "<b>0" + (i + 1) + '</b><span class="ev-meta"><strong>' + (on ? '<span class="ff-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : "") + p[1] + "</strong>" +
+        "<small>" + p[0] + " · " + status + '</small></span><span class="ev-icon">' + (on ? '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><rect x="5" y="5" width="14" height="14" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>') + "</span></button>" +
+        '<a class="ev-apple" href="' + url + '" target="_blank" rel="noreferrer">Open in Apple Music ↗</a></div>';
+    }).join("");
+  }
+
   function eventDetail(e) {
     var interested = state.interested.indexOf(e.id) > -1;
     var bars = ""; for (var i = 0; i < 24; i++) bars += "<i></i>";
-    var tracks = ["Frankie Knuckles — Your Love", "Mr. Fingers — Can You Feel It", "808 State — Pacific State"].map(function (t, i) {
-      return '<a href="' + spotify(t) + '" target="_blank" rel="noreferrer" data-listen="' + t + '"><b>0' + (i + 1) + "</b><span>" + t + "</span><small>Open Spotify search ↗</small></a>";
-    }).join("");
+    var tracks = evTrackRows(e);
     return '<article class="event-detail"><button class="back-link content-wrap" ' + act("back") + ">← Back to events</button>" +
       '<div class="event-detail-hero"><img src="' + e.image + '" alt="Crowd at a live music event"><div class="event-poster-type"><span>' + (e.featured ? "FEATURED · " : "") + "DEMO LISTING / " + e.style + " / " + e.age + "</span><h1>" + e.title + "</h1></div></div>" +
       '<div class="content-wrap detail-layout"><div>' +
@@ -1010,7 +1067,7 @@ document.addEventListener("click", function (ev) {
       clipButton(e.clip, "Hear what " + CLIPS[e.clip].label.toLowerCase() + " house sounds like", "on-light") +
       '<div class="sound-wave' + (audio.playing === e.clip ? " playing" : "") + '" aria-hidden="true">' + bars + "</div>" +
       sectionTitle("BEGINNER'S NOTE", "Why this might suit you") + "<p>" + e.beginner + "</p>" +
-      sectionTitle("WARM UP YOUR EARS", "Three tracks to try first") + '<div class="track-list">' + tracks + "</div></div>" +
+      sectionTitle("WARM UP YOUR EARS", "Three tracks to try first") + '<div class="ev-tracks">' + tracks + "</div></div>" +
       '<aside class="ticket-panel"><span class="tape">DEMO EVENT</span><div class="big-date"><b>' + e.date + "</b><span>" + e.month + "</span></div>" +
       '<div class="badge-row">' + featuredBadge(e) + ageBadge(e) + "</div>" +
       (e.featured ? '<p class="featured-note">' + FEATURED_NOTE + "</p>" : "") +
@@ -2622,6 +2679,9 @@ function list(id) {
 
 const listen = {
   stopPreview() { if (playing || current) stop(false); },
+  playOne(track) { queue = [track]; groupId = 'event'; return play(0); },
+  nowPlaying() { return playing && current ? current.trackId : null; },
+  search: searchTracks,
   init(refreshFn, hostHooks) {
     refreshPage = refreshFn;
     if (hostHooks) hooks = Object.assign(hooks, hostHooks);
@@ -2889,6 +2949,8 @@ const listen = {
     FFListen.listen.init(function () {
       // only redraw while the Listen page is showing, so a track changing never wipes another page (e.g. a half-typed profile)
       if (state.view === "listen" && !state.detail) render();
+      // event pages show which of their three tracks is playing
+      else if (state.detail && state.detail.type === "event") render();
     }, {
       previewsAllowed: previewsAllowed,
       previewsOffHtml: function () {

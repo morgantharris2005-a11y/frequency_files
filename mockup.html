@@ -585,6 +585,19 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 &lt;style id=&quot;ff-home-record&quot;&gt;
 .hero-art .record{width:150px;height:150px;top:auto;bottom:-38px;right:-38px;box-shadow:0 0 0 4px #fffdf8,0 12px 28px #000a}
 &lt;/style&gt;
+&lt;style id=&quot;ff-event-tracks&quot;&gt;
+.ev-tracks{border-top:1.5px solid #454d43;margin-top:22px}
+.ev-track{border-bottom:1px solid #454d43;padding:8px 0 12px}
+.ev-play{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:4px 8px;width:100%;background:none;border:0;padding:6px 0 4px;margin:0;text-align:left;color:#454d43;font:inherit;cursor:pointer}
+.ev-play b{color:#f87525;font:700 18px Oswald}
+.ev-meta strong{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.ev-meta small{display:block;font-size:10px;color:#5b6359;margin-top:2px}
+.ev-icon{width:36px;height:36px;border:1.5px solid #454d43;border-radius:50%;display:grid;place-items:center;transition:background .15s,color .15s}
+.ev-track.is-on .ev-icon{background:#f87525;border-color:#f87525;color:#454d43}
+.ev-play:hover .ev-icon{background:#454d43;color:#fffdf8}
+.ev-track.is-on .ev-play:hover .ev-icon{background:#f87525;color:#454d43}
+.ev-apple{display:inline-block;margin-left:43px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#454d43}
+&lt;/style&gt;
 &lt;style&gt;html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}/* iPhone tab bar: 56pt of tabs + 34pt clear for the home indicator */:root{--tab-h:56px;--safe-b:34px;--nav-h:calc(var(--tab-h) + var(--safe-b))}.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-b);align-items:stretch}.bottom-nav button{justify-content:flex-start;padding-top:9px;gap:4px;font-size:10px;position:relative}.bottom-nav svg{width:24px;height:24px}.app-shell{padding-bottom:var(--nav-h)}.app-shell.has-consent{padding-bottom:calc(var(--nav-h) + var(--consent-h,320px) + 12px)}.consent,.ff-mini{bottom:var(--nav-h)}.toast{bottom:calc(var(--nav-h) + 14px)}.going-panel{padding-bottom:calc(var(--nav-h) + 24px)}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -932,6 +945,19 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     toastTimer = setTimeout(function () { state.toast = &quot;&quot;; renderLayers(); }, 2400);   // only the overlay: never wipe a form being typed in
   }
   var actions = {
+    evplay: function (arg) {
+      var parts = String(arg).split(&quot;:&quot;), p = (EVENT_TRACKS[parts[0]] || [])[+parts[1]];
+      if (!p) return;
+      var key = evKey(p), c = evTrackCache[key];
+      if (c &amp;&amp; c.track &amp;&amp; FFListen.listen.nowPlaying() === c.track.trackId) { FFListen.listen.stopPreview(); render(); return; }
+      if (!previewsAllowed()) {
+        showToast(state.consent.decided ? &quot;Previews are off. Turn them on in Privacy.&quot; : &quot;Accept the cookie banner to play previews.&quot;);
+        render(); return;
+      }
+      if (c &amp;&amp; c.track) { FFListen.listen.playOne(c.track); return; }
+      if (c &amp;&amp; c.status === &quot;loading&quot;) return;
+      delete evTrackCache[key]; evFetch(p); render();
+    },
     nav: function (id) { stopSound(true); state.view = id; state.detail = null; state.settingsSub = null; state.confirmClear = false; render(true); },
     settings: function (sub) {
       stopSound(true);
@@ -1083,12 +1109,43 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       &#x27;&lt;div class=&quot;continue-panel&quot;&gt;&lt;span&gt;KEEP DIGGING&lt;/span&gt;&lt;h2&gt;Follow the records north.&lt;/h2&gt;&lt;button class=&quot;button orange&quot; &#x27; + act(&quot;nav&quot;, &quot;listen&quot;) + &quot;&gt;Explore essential tracks →&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;&quot;;
   }
 
+
+  // ---- Event pages: three tracks matched to the night, played as Apple Music previews ----
+  var EVENT_TRACKS = {&quot;mirrorball&quot;: [[&quot;Stardust&quot;, &quot;Music Sounds Better with You&quot;, &quot;Stardust&quot;, &quot;Music Sounds Better&quot;], [&quot;Modjo&quot;, &quot;Lady (Hear Me Tonight)&quot;, &quot;Modjo&quot;, &quot;Lady&quot;], [&quot;Spiller&quot;, &quot;Groovejet (If This Ain&#x27;t Love)&quot;, &quot;Spiller&quot;, &quot;Groovejet&quot;]], &quot;warehouse-tech&quot;: [[&quot;PAWSA&quot;, &quot;Roll Play&quot;, &quot;PAWSA&quot;, &quot;Roll Play&quot;], [&quot;Green Velvet&quot;, &quot;La La Land&quot;, &quot;Green Velvet&quot;, &quot;La La Land&quot;], [&quot;Patrick Topping&quot;, &quot;Be Sharp Say Nowt&quot;, &quot;Patrick Topping&quot;, &quot;Be Sharp&quot;]], &quot;archive-session&quot;: [[&quot;Mr. Fingers&quot;, &quot;Can You Feel It&quot;, &quot;Fingers&quot;, &quot;Can You Feel It&quot;], [&quot;Kerri Chandler&quot;, &quot;Rain&quot;, &quot;Kerri Chandler&quot;, &quot;Rain&quot;], [&quot;Ten City&quot;, &quot;That&#x27;s the Way Love Is&quot;, &quot;Ten City&quot;, &quot;Way Love Is&quot;]], &quot;jack-classics&quot;: [[&quot;Steve \&quot;Silk\&quot; Hurley&quot;, &quot;Jack Your Body&quot;, &quot;Hurley&quot;, &quot;Jack Your Body&quot;], [&quot;Frankie Knuckles&quot;, &quot;Your Love&quot;, &quot;Frankie Knuckles&quot;, &quot;Your Love&quot;], [&quot;Marshall Jefferson&quot;, &quot;Move Your Body&quot;, &quot;Marshall Jefferson&quot;, &quot;Move Your Body&quot;]], &quot;piano-energy&quot;: [[&quot;Black Box&quot;, &quot;Ride on Time&quot;, &quot;Black Box&quot;, &quot;Ride on Time&quot;], [&quot;Rhythim Is Rhythim&quot;, &quot;Strings of Life&quot;, &quot;Rhythim&quot;, &quot;Strings of Life&quot;], [&quot;CeCe Peniston&quot;, &quot;Finally&quot;, &quot;Peniston&quot;, &quot;Finally&quot;]], &quot;sunday-soul&quot;: [[&quot;Joe Smooth&quot;, &quot;Promised Land&quot;, &quot;Joe Smooth&quot;, &quot;Promised Land&quot;], [&quot;Robin S&quot;, &quot;Show Me Love&quot;, &quot;Robin S&quot;, &quot;Show Me Love&quot;], [&quot;Ultra Naté&quot;, &quot;Free&quot;, &quot;Ultra Nat&quot;, &quot;Free&quot;]], &quot;leftfield&quot;: [[&quot;Phuture&quot;, &quot;Acid Tracks&quot;, &quot;Phuture&quot;, &quot;Acid Tracks&quot;], [&quot;A Guy Called Gerald&quot;, &quot;Voodoo Ray&quot;, &quot;A Guy Called Gerald&quot;, &quot;Voodoo Ray&quot;], [&quot;Hardfloor&quot;, &quot;Acperience 1&quot;, &quot;Hardfloor&quot;, &quot;Acperience&quot;]]};
+  var evTrackCache = {};   // &quot;artist|title&quot; -&gt; { status: loading | ready | none | error, track }
+  function evKey(p) { return p[0] + &quot;|&quot; + p[1]; }
+  function evFetch(p) {
+    var key = evKey(p);
+    if (evTrackCache[key]) return;
+    evTrackCache[key] = { status: &quot;loading&quot; };
+    FFListen.listen.search(p[2] + &quot; &quot; + p[3]).then(function (results) {
+      var t = FFListen.matchTrailTrack(results, p[2], p[3]);
+      evTrackCache[key] = t ? { status: &quot;ready&quot;, track: t } : { status: &quot;none&quot; };
+      render();
+    }).catch(function () { evTrackCache[key] = { status: &quot;error&quot; }; render(); });
+  }
+  function evTrackRows(e) {
+    var picks = EVENT_TRACKS[e.id] || [];
+    var now = FFListen.listen.nowPlaying();
+    return picks.map(function (p, i) {
+      if (previewsAllowed()) evFetch(p);
+      var c = evTrackCache[evKey(p)] || {};
+      var on = !!(c.track &amp;&amp; now === c.track.trackId);
+      var status = !previewsAllowed() ? &quot;Preview off · allow in Privacy&quot; : c.status === &quot;loading&quot; ? &quot;Finding preview…&quot; :
+        c.status === &quot;none&quot; ? &quot;No preview on Apple Music&quot; : c.status === &quot;error&quot; ? &quot;Couldn’t reach Apple Music · tap to retry&quot; : on ? &quot;Playing preview&quot; : &quot;30-second preview&quot;;
+      var url = c.track &amp;&amp; c.track.trackViewUrl ? c.track.trackViewUrl : &quot;https://music.apple.com/gb/search?term=&quot; + encodeURIComponent(p[0] + &quot; &quot; + p[1]);
+      return &#x27;&lt;div class=&quot;ev-track&#x27; + (on ? &quot; is-on&quot; : &quot;&quot;) + &#x27;&quot;&gt;&#x27; +
+        &#x27;&lt;button class=&quot;ev-play&quot; &#x27; + act(&quot;evplay&quot;, e.id + &quot;:&quot; + i) + &#x27; aria-pressed=&quot;&#x27; + on + &#x27;&quot; aria-label=&quot;&#x27; + (on ? &quot;Stop&quot; : &quot;Play&quot;) + &quot; preview: &quot; + p[1] + &quot; by &quot; + p[0] + &#x27;&quot;&gt;&#x27; +
+        &quot;&lt;b&gt;0&quot; + (i + 1) + &#x27;&lt;/b&gt;&lt;span class=&quot;ev-meta&quot;&gt;&lt;strong&gt;&#x27; + (on ? &#x27;&lt;span class=&quot;ff-eq&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&#x27; : &quot;&quot;) + p[1] + &quot;&lt;/strong&gt;&quot; +
+        &quot;&lt;small&gt;&quot; + p[0] + &quot; · &quot; + status + &#x27;&lt;/small&gt;&lt;/span&gt;&lt;span class=&quot;ev-icon&quot;&gt;&#x27; + (on ? &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;12&quot; height=&quot;12&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;5&quot; y=&quot;5&quot; width=&quot;14&quot; height=&quot;14&quot; fill=&quot;currentColor&quot;/&gt;&lt;/svg&gt;&#x27; : &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;14&quot; height=&quot;14&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M7 4.5v15l12-7.5z&quot; fill=&quot;currentColor&quot;/&gt;&lt;/svg&gt;&#x27;) + &quot;&lt;/span&gt;&lt;/button&gt;&quot; +
+        &#x27;&lt;a class=&quot;ev-apple&quot; href=&quot;&#x27; + url + &#x27;&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;Open in Apple Music ↗&lt;/a&gt;&lt;/div&gt;&#x27;;
+    }).join(&quot;&quot;);
+  }
+
   function eventDetail(e) {
     var interested = state.interested.indexOf(e.id) &gt; -1;
     var bars = &quot;&quot;; for (var i = 0; i &lt; 24; i++) bars += &quot;&lt;i&gt;&lt;/i&gt;&quot;;
-    var tracks = [&quot;Frankie Knuckles — Your Love&quot;, &quot;Mr. Fingers — Can You Feel It&quot;, &quot;808 State — Pacific State&quot;].map(function (t, i) {
-      return &#x27;&lt;a href=&quot;&#x27; + spotify(t) + &#x27;&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot; data-listen=&quot;&#x27; + t + &#x27;&quot;&gt;&lt;b&gt;0&#x27; + (i + 1) + &quot;&lt;/b&gt;&lt;span&gt;&quot; + t + &quot;&lt;/span&gt;&lt;small&gt;Open Spotify search ↗&lt;/small&gt;&lt;/a&gt;&quot;;
-    }).join(&quot;&quot;);
+    var tracks = evTrackRows(e);
     return &#x27;&lt;article class=&quot;event-detail&quot;&gt;&lt;button class=&quot;back-link content-wrap&quot; &#x27; + act(&quot;back&quot;) + &quot;&gt;← Back to events&lt;/button&gt;&quot; +
       &#x27;&lt;div class=&quot;event-detail-hero&quot;&gt;&lt;img src=&quot;&#x27; + e.image + &#x27;&quot; alt=&quot;Crowd at a live music event&quot;&gt;&lt;div class=&quot;event-poster-type&quot;&gt;&lt;span&gt;&#x27; + (e.featured ? &quot;FEATURED · &quot; : &quot;&quot;) + &quot;DEMO LISTING / &quot; + e.style + &quot; / &quot; + e.age + &quot;&lt;/span&gt;&lt;h1&gt;&quot; + e.title + &quot;&lt;/h1&gt;&lt;/div&gt;&lt;/div&gt;&quot; +
       &#x27;&lt;div class=&quot;content-wrap detail-layout&quot;&gt;&lt;div&gt;&#x27; +
@@ -1098,7 +1155,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       clipButton(e.clip, &quot;Hear what &quot; + CLIPS[e.clip].label.toLowerCase() + &quot; house sounds like&quot;, &quot;on-light&quot;) +
       &#x27;&lt;div class=&quot;sound-wave&#x27; + (audio.playing === e.clip ? &quot; playing&quot; : &quot;&quot;) + &#x27;&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + bars + &quot;&lt;/div&gt;&quot; +
       sectionTitle(&quot;BEGINNER&#x27;S NOTE&quot;, &quot;Why this might suit you&quot;) + &quot;&lt;p&gt;&quot; + e.beginner + &quot;&lt;/p&gt;&quot; +
-      sectionTitle(&quot;WARM UP YOUR EARS&quot;, &quot;Three tracks to try first&quot;) + &#x27;&lt;div class=&quot;track-list&quot;&gt;&#x27; + tracks + &quot;&lt;/div&gt;&lt;/div&gt;&quot; +
+      sectionTitle(&quot;WARM UP YOUR EARS&quot;, &quot;Three tracks to try first&quot;) + &#x27;&lt;div class=&quot;ev-tracks&quot;&gt;&#x27; + tracks + &quot;&lt;/div&gt;&lt;/div&gt;&quot; +
       &#x27;&lt;aside class=&quot;ticket-panel&quot;&gt;&lt;span class=&quot;tape&quot;&gt;DEMO EVENT&lt;/span&gt;&lt;div class=&quot;big-date&quot;&gt;&lt;b&gt;&#x27; + e.date + &quot;&lt;/b&gt;&lt;span&gt;&quot; + e.month + &quot;&lt;/span&gt;&lt;/div&gt;&quot; +
       &#x27;&lt;div class=&quot;badge-row&quot;&gt;&#x27; + featuredBadge(e) + ageBadge(e) + &quot;&lt;/div&gt;&quot; +
       (e.featured ? &#x27;&lt;p class=&quot;featured-note&quot;&gt;&#x27; + FEATURED_NOTE + &quot;&lt;/p&gt;&quot; : &quot;&quot;) +
@@ -2710,6 +2767,9 @@ function list(id) {
 
 const listen = {
   stopPreview() { if (playing || current) stop(false); },
+  playOne(track) { queue = [track]; groupId = &#x27;event&#x27;; return play(0); },
+  nowPlaying() { return playing &amp;&amp; current ? current.trackId : null; },
+  search: searchTracks,
   init(refreshFn, hostHooks) {
     refreshPage = refreshFn;
     if (hostHooks) hooks = Object.assign(hooks, hostHooks);
@@ -2977,6 +3037,8 @@ const listen = {
     FFListen.listen.init(function () {
       // only redraw while the Listen page is showing, so a track changing never wipes another page (e.g. a half-typed profile)
       if (state.view === &quot;listen&quot; &amp;&amp; !state.detail) render();
+      // event pages show which of their three tracks is playing
+      else if (state.detail &amp;&amp; state.detail.type === &quot;event&quot;) render();
     }, {
       previewsAllowed: previewsAllowed,
       previewsOffHtml: function () {
