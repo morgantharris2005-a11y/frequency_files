@@ -687,6 +687,10 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
   .going-panel{padding-bottom:calc(var(--nav-h) + 24px)}
 }
 &lt;/style&gt;
+&lt;style id=&quot;ff-artist-photo&quot;&gt;
+.artist-mark.has-photo{padding:0;overflow:hidden;background:#454d43;box-shadow:0 0 0 3px #f87525}
+.artist-mark.has-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+&lt;/style&gt;
 &lt;style id=&quot;ff-dark&quot;&gt;
 @layer base{html.ff-dark *,html.ff-dark :after,html.ff-dark :before,html.ff-dark ::backdrop{border:0 solid}}
 @layer base{html.ff-dark ::file-selector-button{border:0 solid}}
@@ -995,6 +999,7 @@ html.ff-dark .ff-intro{background:#454d43}
 html.ff-dark .ff-intro-hint{color:#fffdf8}
 html.ff-dark .ff-intro-hint span{border:1.5px solid #f87525}
 html.ff-dark .ff-pill{border:1.5px solid #fffdf8;background:#454d43;color:#fffdf8;box-shadow:0 6px 18px #0000003d}
+html.ff-dark .artist-mark.has-photo{background:#454d43;box-shadow:0 0 0 3px #f87525}
 html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark .ff-pill{background:#f87525;color:#454d43;border-color:#454d43}
 &lt;/style&gt;
 &lt;style&gt;html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}/* iPhone tab bar: 56pt of tabs + 34pt clear for the home indicator */:root{--tab-h:56px;--safe-b:34px;--nav-h:calc(var(--tab-h) + var(--safe-b))}.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-b);align-items:stretch}.bottom-nav button{justify-content:flex-start;padding-top:9px;gap:4px;font-size:10px;position:relative}.bottom-nav svg{width:24px;height:24px}.app-shell{padding-bottom:var(--nav-h)}.app-shell.has-consent{padding-bottom:calc(var(--nav-h) + var(--consent-h,320px) + 12px)}.consent,.ff-mini{bottom:var(--nav-h)}.toast{bottom:calc(var(--nav-h) + 14px)}.going-panel{padding-bottom:calc(var(--nav-h) + 24px)}&lt;/style&gt;
@@ -1253,7 +1258,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
   ];
 
   var ARTISTS = [
-    { id: &quot;frankie&quot;, initials: &quot;FK&quot;, name: &quot;Frankie Knuckles&quot;, role: &quot;Chicago pioneer · soulful house&quot;,
+    { id: &quot;frankie&quot;, initials: &quot;FK&quot;, photo: &quot;media/avatar-frankie.jpg&quot;, name: &quot;Frankie Knuckles&quot;, role: &quot;Chicago pioneer · soulful house&quot;,
       bio: &quot;Known as “The Godfather of House”, Knuckles shaped long, emotionally paced sets from disco, European electronics and early drum-machine tracks.&quot;,
       track: &quot;Your Love&quot;, note: &quot;A patient, intimate bassline and soaring vocal: an ideal lesson in house as feeling, not just rhythm.&quot; },
     { id: &quot;808&quot;, initials: &quot;8S&quot;, name: &quot;808 State&quot;, role: &quot;Manchester · acid house / techno&quot;,
@@ -3201,7 +3206,7 @@ const cover = track =&gt; safeUrl(track.artworkUrl100?.replace(&#x27;100x100&#x2
 const artistNames = [&#x27;Frankie Knuckles&#x27;, &#x27;Marshall Jefferson&#x27;, &#x27;A Guy Called Gerald&#x27;, &#x27;808 State&#x27;];
 const additions = [
   { name: &#x27;Marshall Jefferson&#x27;, initials: &#x27;MJ&#x27;, role: &#x27;Chicago · house&#x27;, bio: &#x27;A Chicago house pioneer, Jefferson brought soaring piano riffs and soulful vocals to the dancefloor, helping define the sound of early house.&#x27;, track: &#x27;Move Your Body&#x27;, note: &#x27;The piano-led house anthem that helped carry Chicago’s sound around the world.&#x27; },
-  { name: &#x27;A Guy Called Gerald&#x27;, initials: &#x27;GG&#x27;, role: &#x27;Manchester · acid house&#x27;, bio: &#x27;Manchester producer Gerald Simpson connected hypnotic acid basslines, inventive rhythms and the city’s underground club energy.&#x27;, track: &#x27;Voodoo Ray&#x27;, note: &#x27;A distinctive acid-house groove and cut-up vocal: a defining sound of Manchester’s late-80s dancefloors.&#x27; },
+  { name: &#x27;A Guy Called Gerald&#x27;, initials: &#x27;GG&#x27;, photo: &#x27;media/avatar-gerald.jpg&#x27;, role: &#x27;Manchester · acid house&#x27;, bio: &#x27;Manchester producer Gerald Simpson connected hypnotic acid basslines, inventive rhythms and the city’s underground club energy.&#x27;, track: &#x27;Voodoo Ray&#x27;, note: &#x27;A distinctive acid-house groove and cut-up vocal: a defining sound of Manchester’s late-80s dancefloors.&#x27; },
 ];
 const groups = new Map();
 let audio = null;
@@ -3352,7 +3357,7 @@ const listen = {
     const artists = artistNames.map(name =&gt; originalArtists.find(artist =&gt; artist.name === name) ?? additions.find(artist =&gt; artist.name === name));
     return `&lt;div class=&quot;page listen-page&quot;&gt;&lt;div class=&quot;listen-head content-wrap&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;ESSENTIAL RECORDS / 001&lt;/p&gt;&lt;h1&gt;TRAIN&lt;br&gt;YOUR &lt;em&gt;EARS.&lt;/em&gt;&lt;/h1&gt;&lt;div class=&quot;record-stage&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;Scratch the record: tap, or swipe left and right&quot; title=&quot;Tap or swipe to scratch&quot;&gt;&lt;div class=&quot;head-record&quot;&gt;&lt;svg class=&quot;head-label&quot; viewBox=&quot;0 0 100 100&quot; aria-hidden=&quot;true&quot;&gt;&lt;defs&gt;&lt;path id=&quot;ff-label-path&quot; d=&quot;M50,50 m-31,0 a31,31 0 1,1 62,0 a31,31 0 1,1 -62,0&quot;/&gt;&lt;/defs&gt;&lt;text&gt;&lt;textPath href=&quot;#ff-label-path&quot; textLength=&quot;194&quot; lengthAdjust=&quot;spacing&quot;&gt;LISTEN CLOSELY •&lt;/textPath&gt;&lt;/text&gt;&lt;/svg&gt;&lt;i class=&quot;head-hole&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;section class=&quot;trail-section content-wrap&quot;&gt;&lt;div class=&quot;section-title&quot;&gt;&lt;span class=&quot;eyebrow&quot;&gt;CURATED ROUTE&lt;/span&gt;&lt;h2&gt;Your first steps into house.&lt;/h2&gt;&lt;/div&gt;&lt;div class=&quot;artist-grid&quot;&gt;${artists.map((artist, i) =&gt; {
       const id = `artist-${i}`;
-      return `&lt;article class=&quot;artist-card&quot;&gt;&lt;div class=&quot;artist-mark&quot;&gt;${escape(artist.initials)}&lt;span&gt;33⅓&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;artist-content&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;${escape(artist.role)}&lt;/p&gt;&lt;h2&gt;${escape(artist.name)}&lt;/h2&gt;&lt;p&gt;${escape(artist.bio)}&lt;/p&gt;&lt;div class=&quot;essential-track&quot;&gt;&lt;span&gt;ESSENTIAL TRACK&lt;/span&gt;&lt;h3&gt;${escape(artist.track)}&lt;/h3&gt;&lt;p&gt;${escape(artist.note)}&lt;/p&gt;&lt;/div&gt;&lt;button class=&quot;ff-control&quot; data-ff=&quot;toggle&quot; data-group=&quot;${id}&quot; data-ff-key=&quot;toggle-${id}&quot; aria-expanded=&quot;${group(id).open}&quot; aria-controls=&quot;tracks-${id}&quot;&gt;${group(id).open ? &#x27;Hide tracks&#x27; : &#x27;Listen&#x27;}&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;ff-artist-results&quot; id=&quot;tracks-${id}&quot;&gt;${list(id)}&lt;/div&gt;&lt;/article&gt;`;
+      return `&lt;article class=&quot;artist-card&quot;&gt;${artist.photo ? `&lt;div class=&quot;artist-mark has-photo&quot;&gt;&lt;img src=&quot;${escape(artist.photo)}&quot; alt=&quot;${escape(artist.name)}&quot;&gt;&lt;/div&gt;` : `&lt;div class=&quot;artist-mark&quot;&gt;${escape(artist.initials)}&lt;span&gt;33⅓&lt;/span&gt;&lt;/div&gt;`}&lt;div class=&quot;artist-content&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;${escape(artist.role)}&lt;/p&gt;&lt;h2&gt;${escape(artist.name)}&lt;/h2&gt;&lt;p&gt;${escape(artist.bio)}&lt;/p&gt;&lt;div class=&quot;essential-track&quot;&gt;&lt;span&gt;ESSENTIAL TRACK&lt;/span&gt;&lt;h3&gt;${escape(artist.track)}&lt;/h3&gt;&lt;p&gt;${escape(artist.note)}&lt;/p&gt;&lt;/div&gt;&lt;button class=&quot;ff-control&quot; data-ff=&quot;toggle&quot; data-group=&quot;${id}&quot; data-ff-key=&quot;toggle-${id}&quot; aria-expanded=&quot;${group(id).open}&quot; aria-controls=&quot;tracks-${id}&quot;&gt;${group(id).open ? &#x27;Hide tracks&#x27; : &#x27;Listen&#x27;}&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;ff-artist-results&quot; id=&quot;tracks-${id}&quot;&gt;${list(id)}&lt;/div&gt;&lt;/article&gt;`;
     }).join(&#x27;&#x27;)}&lt;/div&gt;&lt;p class=&quot;ff-credit&quot;&gt;30-second previews courtesy of Apple Music&lt;/p&gt;&lt;/section&gt;&lt;section class=&quot;ff-trail-section content-wrap&quot;&gt;&lt;div class=&quot;section-title&quot;&gt;&lt;span class=&quot;eyebrow&quot;&gt;FOLLOW THE SOUND&lt;/span&gt;&lt;h2&gt;Listening trails&lt;/h2&gt;&lt;/div&gt;&lt;div class=&quot;ff-trails&quot;&gt;${trails.map((trail, i) =&gt; {
       const id = `trail-${i}`;
       return `&lt;div class=&quot;ff-trail&quot;&gt;&lt;button class=&quot;ff-trail-toggle&quot; data-ff=&quot;toggle&quot; data-group=&quot;${id}&quot; data-ff-key=&quot;toggle-${id}&quot; aria-expanded=&quot;${group(id).open}&quot; aria-controls=&quot;tracks-${id}&quot;&gt;&lt;span&gt;${i + 1} · ${escape(trail.title)}&lt;/span&gt;&lt;span class=&quot;ff-expand&quot; aria-hidden=&quot;true&quot;&gt;${group(id).open ? &#x27;−&#x27; : &#x27;+&#x27;}&lt;/span&gt;&lt;/button&gt;&lt;div id=&quot;tracks-${id}&quot;&gt;${list(id)}&lt;/div&gt;&lt;/div&gt;`;

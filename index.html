@@ -574,6 +574,10 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
   .going-panel{padding-bottom:calc(var(--nav-h) + 24px)}
 }
 </style>
+<style id="ff-artist-photo">
+.artist-mark.has-photo{padding:0;overflow:hidden;background:#454d43;box-shadow:0 0 0 3px #f87525}
+.artist-mark.has-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+</style>
 <style id="ff-dark">
 @layer base{html.ff-dark *,html.ff-dark :after,html.ff-dark :before,html.ff-dark ::backdrop{border:0 solid}}
 @layer base{html.ff-dark ::file-selector-button{border:0 solid}}
@@ -882,6 +886,7 @@ html.ff-dark .ff-intro{background:#454d43}
 html.ff-dark .ff-intro-hint{color:#fffdf8}
 html.ff-dark .ff-intro-hint span{border:1.5px solid #f87525}
 html.ff-dark .ff-pill{border:1.5px solid #fffdf8;background:#454d43;color:#fffdf8;box-shadow:0 6px 18px #0000003d}
+html.ff-dark .artist-mark.has-photo{background:#454d43;box-shadow:0 0 0 3px #f87525}
 html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark .ff-pill{background:#f87525;color:#454d43;border-color:#454d43}
 </style>
 </head>
@@ -1139,7 +1144,7 @@ document.addEventListener("click", function (ev) {
   ];
 
   var ARTISTS = [
-    { id: "frankie", initials: "FK", name: "Frankie Knuckles", role: "Chicago pioneer · soulful house",
+    { id: "frankie", initials: "FK", photo: "media/avatar-frankie.jpg", name: "Frankie Knuckles", role: "Chicago pioneer · soulful house",
       bio: "Known as “The Godfather of House”, Knuckles shaped long, emotionally paced sets from disco, European electronics and early drum-machine tracks.",
       track: "Your Love", note: "A patient, intimate bassline and soaring vocal: an ideal lesson in house as feeling, not just rhythm." },
     { id: "808", initials: "8S", name: "808 State", role: "Manchester · acid house / techno",
@@ -3087,7 +3092,7 @@ const cover = track => safeUrl(track.artworkUrl100?.replace('100x100', '200x200'
 const artistNames = ['Frankie Knuckles', 'Marshall Jefferson', 'A Guy Called Gerald', '808 State'];
 const additions = [
   { name: 'Marshall Jefferson', initials: 'MJ', role: 'Chicago · house', bio: 'A Chicago house pioneer, Jefferson brought soaring piano riffs and soulful vocals to the dancefloor, helping define the sound of early house.', track: 'Move Your Body', note: 'The piano-led house anthem that helped carry Chicago’s sound around the world.' },
-  { name: 'A Guy Called Gerald', initials: 'GG', role: 'Manchester · acid house', bio: 'Manchester producer Gerald Simpson connected hypnotic acid basslines, inventive rhythms and the city’s underground club energy.', track: 'Voodoo Ray', note: 'A distinctive acid-house groove and cut-up vocal: a defining sound of Manchester’s late-80s dancefloors.' },
+  { name: 'A Guy Called Gerald', initials: 'GG', photo: 'media/avatar-gerald.jpg', role: 'Manchester · acid house', bio: 'Manchester producer Gerald Simpson connected hypnotic acid basslines, inventive rhythms and the city’s underground club energy.', track: 'Voodoo Ray', note: 'A distinctive acid-house groove and cut-up vocal: a defining sound of Manchester’s late-80s dancefloors.' },
 ];
 const groups = new Map();
 let audio = null;
@@ -3238,7 +3243,7 @@ const listen = {
     const artists = artistNames.map(name => originalArtists.find(artist => artist.name === name) ?? additions.find(artist => artist.name === name));
     return `<div class="page listen-page"><div class="listen-head content-wrap"><p class="eyebrow">ESSENTIAL RECORDS / 001</p><h1>TRAIN<br>YOUR <em>EARS.</em></h1><div class="record-stage" role="button" tabindex="0" aria-label="Scratch the record: tap, or swipe left and right" title="Tap or swipe to scratch"><div class="head-record"><svg class="head-label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ff-label-path" d="M50,50 m-31,0 a31,31 0 1,1 62,0 a31,31 0 1,1 -62,0"/></defs><text><textPath href="#ff-label-path" textLength="194" lengthAdjust="spacing">LISTEN CLOSELY •</textPath></text></svg><i class="head-hole" aria-hidden="true"></i></div></div></div><section class="trail-section content-wrap"><div class="section-title"><span class="eyebrow">CURATED ROUTE</span><h2>Your first steps into house.</h2></div><div class="artist-grid">${artists.map((artist, i) => {
       const id = `artist-${i}`;
-      return `<article class="artist-card"><div class="artist-mark">${escape(artist.initials)}<span>33⅓</span></div><div class="artist-content"><p class="eyebrow">${escape(artist.role)}</p><h2>${escape(artist.name)}</h2><p>${escape(artist.bio)}</p><div class="essential-track"><span>ESSENTIAL TRACK</span><h3>${escape(artist.track)}</h3><p>${escape(artist.note)}</p></div><button class="ff-control" data-ff="toggle" data-group="${id}" data-ff-key="toggle-${id}" aria-expanded="${group(id).open}" aria-controls="tracks-${id}">${group(id).open ? 'Hide tracks' : 'Listen'}</button></div><div class="ff-artist-results" id="tracks-${id}">${list(id)}</div></article>`;
+      return `<article class="artist-card">${artist.photo ? `<div class="artist-mark has-photo"><img src="${escape(artist.photo)}" alt="${escape(artist.name)}"></div>` : `<div class="artist-mark">${escape(artist.initials)}<span>33⅓</span></div>`}<div class="artist-content"><p class="eyebrow">${escape(artist.role)}</p><h2>${escape(artist.name)}</h2><p>${escape(artist.bio)}</p><div class="essential-track"><span>ESSENTIAL TRACK</span><h3>${escape(artist.track)}</h3><p>${escape(artist.note)}</p></div><button class="ff-control" data-ff="toggle" data-group="${id}" data-ff-key="toggle-${id}" aria-expanded="${group(id).open}" aria-controls="tracks-${id}">${group(id).open ? 'Hide tracks' : 'Listen'}</button></div><div class="ff-artist-results" id="tracks-${id}">${list(id)}</div></article>`;
     }).join('')}</div><p class="ff-credit">30-second previews courtesy of Apple Music</p></section><section class="ff-trail-section content-wrap"><div class="section-title"><span class="eyebrow">FOLLOW THE SOUND</span><h2>Listening trails</h2></div><div class="ff-trails">${trails.map((trail, i) => {
       const id = `trail-${i}`;
       return `<div class="ff-trail"><button class="ff-trail-toggle" data-ff="toggle" data-group="${id}" data-ff-key="toggle-${id}" aria-expanded="${group(id).open}" aria-controls="tracks-${id}"><span>${i + 1} · ${escape(trail.title)}</span><span class="ff-expand" aria-hidden="true">${group(id).open ? '−' : '+'}</span></button><div id="tracks-${id}">${list(id)}</div></div>`;
