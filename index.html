@@ -511,6 +511,22 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 .ev-track.is-on .ev-play:hover .ev-icon{background:#f87525;color:#454d43}
 .ev-apple{display:inline-block;margin-left:43px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#454d43}
 </style>
+<style id="ff-intro">
+.ff-intro{position:fixed;inset:0;z-index:9000;background:#454d43;transition:opacity .7s ease}
+.ff-intro-on .hero-copy{z-index:9001}
+.ff-intro-on .hero-copy>*:not(.ff-deck){opacity:0;transition:opacity .5s ease}
+/* Home text fades back in only once the logo has landed, so it never shows above the cookie banner */
+.hero-copy>*:not(.ff-deck){transition:opacity .5s ease}
+.ff-intro-on .ff-deck{transform:translate(var(--ffi-x),var(--ffi-y)) scale(var(--ffi-s));transform-origin:50% 50%;transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .6s ease}
+.ff-intro-pre .ff-deck{transform:translate(var(--ffi-x),var(--ffi-y)) scale(calc(var(--ffi-s) * .55));opacity:0;transition:none}
+.ff-intro-out .ff-deck{transform:none}
+.ff-intro-out .ff-intro{opacity:0}
+.ff-intro-hint{position:fixed;z-index:9002;transform:translateX(-50%);color:#fffdf8;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;white-space:nowrap;transition:opacity .4s ease;opacity:0;animation:ffi-in .5s .9s ease forwards}
+.ff-intro-hint span{display:inline-block;padding:11px 18px;border:1.5px solid #f87525;border-radius:999px;animation:ffi-pulse 1.8s 1.4s ease-in-out infinite}
+.ff-intro-hint.is-gone,.ff-intro-out .ff-intro-hint{opacity:0!important;animation:none}
+@keyframes ffi-in{to{opacity:1}}
+@keyframes ffi-pulse{0%{box-shadow:0 0 0 0 #f87525aa}70%,100%{box-shadow:0 0 0 12px #f8752500}}
+</style>
 </head>
 <body>
 <script id="ff-bsides">
@@ -1199,7 +1215,7 @@ document.addEventListener("click", function (ev) {
 
     function mount() {
       var root = mainEl && mainEl.querySelector(".ff-deck");
-      if (!root) { els = null; return; }
+      if (!root) { els = null; introKill(); return; }
       if (els && els.root === root) return;
       els = { root: root, canvas: root.querySelector(".deck-disc"), arm: root.querySelector(".deck-arm") };
       map = null;
@@ -1216,7 +1232,7 @@ document.addEventListener("click", function (ev) {
       if (!st.intro) {
         st.intro = true;
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!reduce) setTimeout(function () { if (els && !st.playing) { setPlaying(true); autoStartSound(); } }, 450);
+        if (!reduce && !introStart()) setTimeout(function () { if (els && !st.playing) { setPlaying(true); autoStartSound(); } }, 450);
       }
     }
 
@@ -1275,6 +1291,7 @@ document.addEventListener("click", function (ev) {
             vs.onended = function () { if (tag.src === vs) tag.src = null; };
             tag.src = vs; tag.gain = vg;
           }
+          introMusicStarted((tag.buf ? t + VOICE_BEAT * BEAT + SPEECH : t + 2.3) - c.currentTime);
         };
         // wait for the voice to finish decoding (it's small) so it can be lined up with the beat
         if (tag.buf || !(window.FF_AUDIO && window.FF_AUDIO.tag)) go();
@@ -1332,7 +1349,73 @@ document.addEventListener("click", function (ev) {
     }
     window.__ffStartSound = firstGesture;            // lets the iPhone mockup page pass on its first click
     window.__ffSoundOn = function () { return !!mus.on; };
+
+    // ---- Opening intro ----
+    // The logo zooms to the middle of an ink-green splash and spins. Sound needs a tap, so a "Tap to play" hint shows
+    // (unless the browser already allows sound). Once Dad has said "FrequencyFiles" the logo glides back into place,
+    // the music plays on for 3 seconds, then the record winds down. Positions live in CSS variables on <html>, so a
+    // re-render of Home mid-intro keeps the logo where it should be.
+    var intro = { on: false, wait: false, token: 0, timers: [], cx: 0 };
+    function introT(fn, ms) { intro.timers.push(setTimeout(fn, ms)); }
+    function introParts() { return [document.querySelector(".ff-intro"), document.querySelector(".ff-intro-hint")]; }
+    function introKill() {
+      intro.timers.forEach(clearTimeout); intro.timers = [];
+      if (!intro.on && !intro.wait) return;
+      intro.on = false; intro.wait = false;
+      document.documentElement.classList.remove("ff-intro-on", "ff-intro-pre", "ff-intro-out");
+      introParts().forEach(function (el) { if (el) el.remove(); });
+    }
+    function introStart() {
+      var root = els && els.root, shell = document.querySelector(".app-shell");
+      if (!root || !shell) return false;
+      var r = root.getBoundingClientRect(), s = shell.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      var left = Math.max(0, s.left), right = Math.min(innerWidth, s.right), vw = right - left, vh = innerHeight;
+      var S = Math.min(vw * 0.9 / r.width, vh * 0.5 / r.height, 2.4);
+      var cx = left + vw / 2, cy = vh * 0.43, h = document.documentElement;
+      h.style.setProperty("--ffi-x", (cx - (r.left + r.width / 2)).toFixed(1) + "px");
+      h.style.setProperty("--ffi-y", (cy - (r.top + r.height / 2)).toFixed(1) + "px");
+      h.style.setProperty("--ffi-s", S.toFixed(3));
+      var bg = document.createElement("div"); bg.className = "ff-intro"; bg.setAttribute("aria-hidden", "true");
+      var hint = document.createElement("div"); hint.className = "ff-intro-hint"; hint.setAttribute("role", "status");
+      hint.style.left = cx + "px"; hint.style.top = (cy + S * r.height / 2 + 34) + "px";
+      hint.innerHTML = "<span>Tap to play</span>";
+      document.body.appendChild(bg); document.body.appendChild(hint);
+      h.classList.add("ff-intro-on", "ff-intro-pre");
+      void root.offsetWidth;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.remove("ff-intro-pre"); }); });
+      intro.on = true; intro.wait = true;
+      introT(function () {
+        if (els && !st.playing) setPlaying(true);
+        if (audioSetup() && audio.ctx.state === "running") { hint.classList.add("is-gone"); soundOn(false); }
+        else arm();
+      }, 750);
+      return true;
+    }
+    // called from startMusic once the music and voice are scheduled: return the logo when his last word ends
+    function introMusicStarted(endsInSec) {
+      if (!intro.wait) return;
+      intro.wait = false;
+      var hint = introParts()[1]; if (hint) hint.classList.add("is-gone");
+      introT(introBack, Math.max(0, endsInSec * 1000) + 150);
+    }
+    function introBack() {
+      if (!intro.on) return;
+      var h = document.documentElement;
+      h.classList.add("ff-intro-out");
+      introT(function () {
+        h.classList.remove("ff-intro-on", "ff-intro-out");
+        introParts().forEach(function (el) { if (el) el.remove(); });
+        intro.on = false;
+        var tok = intro.token;
+        introT(function () {
+          if (tok !== intro.token || !st.playing || !mus.on) return;
+          setPlaying(false); mus.on = false; stopTag(0.12); stopMusic(false);
+        }, 3000);
+      }, 800);
+    }
     actions.deck = function () {
+      intro.token++;
       // the same press that just brought the sound in shouldn't also stop it
       if (armedAt && performance.now() - armedAt < 900) { armedAt = 0; return; }
       // spinning silently (sound blocked or stopped by another sound): the press brings the sound in
@@ -1343,6 +1426,7 @@ document.addEventListener("click", function (ev) {
     };
     // leaving Home: fade the music out and stop the deck so it never plays over other pages
     function leave() {
+      introKill();
       if (!mus.on) return;
       mus.on = false; stopTag(0.1); stopMusic(true);
       st.playing = false; st.speed = 0;
