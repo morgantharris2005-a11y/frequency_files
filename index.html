@@ -1147,7 +1147,7 @@ document.addEventListener("click", function (ev) {
     { id: "frankie", initials: "FK", photo: "media/avatar-frankie.jpg", name: "Frankie Knuckles", role: "Chicago pioneer · soulful house",
       bio: "Known as “The Godfather of House”, Knuckles shaped long, emotionally paced sets from disco, European electronics and early drum-machine tracks.",
       track: "Your Love", note: "A patient, intimate bassline and soaring vocal: an ideal lesson in house as feeling, not just rhythm." },
-    { id: "808", initials: "8S", name: "808 State", role: "Manchester · acid house / techno",
+    { id: "808", initials: "8S", photo: "media/avatar-808state.jpg", name: "808 State", role: "Manchester · acid house / techno",
       bio: "Formed in Manchester in 1987, 808 State connected the city’s club energy to a distinctive, exploratory electronic sound.",
       track: "Pacific State", note: "Dreamlike saxophone, bird calls and machine rhythm made this a defining late-80s crossover." },
     { id: "graeme", initials: "GP", name: "Graeme Park", role: "Haçienda resident · house",
@@ -3091,7 +3091,7 @@ const safeUrl = value => { try { const url = new URL(value); return url.protocol
 const cover = track => safeUrl(track.artworkUrl100?.replace('100x100', '200x200'));
 const artistNames = ['Frankie Knuckles', 'Marshall Jefferson', 'A Guy Called Gerald', '808 State'];
 const additions = [
-  { name: 'Marshall Jefferson', initials: 'MJ', role: 'Chicago · house', bio: 'A Chicago house pioneer, Jefferson brought soaring piano riffs and soulful vocals to the dancefloor, helping define the sound of early house.', track: 'Move Your Body', note: 'The piano-led house anthem that helped carry Chicago’s sound around the world.' },
+  { name: 'Marshall Jefferson', initials: 'MJ', photo: 'media/avatar-marshall.jpg', role: 'Chicago · house', bio: 'A Chicago house pioneer, Jefferson brought soaring piano riffs and soulful vocals to the dancefloor, helping define the sound of early house.', track: 'Move Your Body', note: 'The piano-led house anthem that helped carry Chicago’s sound around the world.' },
   { name: 'A Guy Called Gerald', initials: 'GG', photo: 'media/avatar-gerald.jpg', role: 'Manchester · acid house', bio: 'Manchester producer Gerald Simpson connected hypnotic acid basslines, inventive rhythms and the city’s underground club energy.', track: 'Voodoo Ray', note: 'A distinctive acid-house groove and cut-up vocal: a defining sound of Manchester’s late-80s dancefloors.' },
 ];
 const groups = new Map();
