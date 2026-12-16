@@ -3,9 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* The mockup is for showing the app on a computer. On a phone, or when launched from a home-screen icon,
+   open the real app instead (keeping any #screen link). */
+(function () {
+  try {
+    var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    var phone = window.matchMedia && matchMedia("(max-width: 600px)").matches;
+    if (standalone || phone) location.replace("./" + location.hash);
+  } catch (e) {}
+})();
+</script>
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FrequencyFiles">
 
 <title>FrequencyFiles · iPhone 18 Pro prototype</title>
 <style>
