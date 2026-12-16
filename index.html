@@ -3477,7 +3477,19 @@ const listen = {
     var key = state.view + "|" + (state.detail ? state.detail.type + ":" + state.detail.id : "") + "|" + (state.settingsSub || "");
     function after() { if (window.FFMotion) FFMotion.after(key); }
     if (window.FFWipe && FFWipe.run(state.view, function () { renderNow(false); after(); })) return;
+    // redrawing the screen you're on (a track starting, a save...): keep your place. Safari on iPhone can lose the
+    // scroll position when the page is redrawn, so put it back straight away and again after layout.
+    var keep = null;
+    if (!scrollTop) { var sh0 = document.querySelector('.app-shell'); keep = { w: window.scrollY, s: sh0 ? sh0.scrollTop : 0 }; }
     renderNow(scrollTop); after();
+    if (keep) {
+      var put = function () {
+        var sh = document.querySelector('.app-shell');
+        if (Math.abs(window.scrollY - keep.w) > 2) { try { window.scrollTo({ top: keep.w, behavior: 'instant' }); } catch (e) { window.scrollTo(0, keep.w); } }
+        if (sh && Math.abs(sh.scrollTop - keep.s) > 2) { try { sh.scrollTo({ top: keep.s, behavior: 'instant' }); } catch (e) { sh.scrollTop = keep.s; } }
+      };
+      put(); requestAnimationFrame(put);
+    }
   }
   function renderNow(scrollTop) {
     if (!shell) buildShell();
