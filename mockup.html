@@ -566,6 +566,13 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bside-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.45,.05,.25,1)}
 .bside-card.is-flipped .bside-inner{transform:rotateY(180deg)}
 .bside-card.is-flipped .bside-front,.bside-card:not(.is-flipped) .bside-back{pointer-events:none}
+/* Safari (iPhone) lets parts of a turned-away face show through mirrored: hide every part of both faces when turned away,
+   and switch the hidden face off completely at the halfway point of the turn */
+.bside-face,.bside-face *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bside-front{visibility:visible;transition:visibility 0s .25s}
+.bside-back{visibility:hidden;transition:visibility 0s .25s}
+.bside-card.is-flipped .bside-front{visibility:hidden}
+.bside-card.is-flipped .bside-back{visibility:visible}
 .bside-face{position:absolute;inset:0;overflow:hidden;border:2px solid #454d43;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .bside-front{background:#454d43;color:#fffdf8;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:5px 5px #454d43}
 .bside-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale()contrast(1.2);opacity:.75;transition:transform .4s cubic-bezier(.25,1,.5,1),filter .35s ease,opacity .35s ease}
