@@ -589,6 +589,7 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bside-back{transform:rotateY(180deg);background:#f87525;color:#454d43;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:-5px 5px #454d43;overflow-y:auto;scrollbar-width:none}
 .bside-back::-webkit-scrollbar{display:none}
 .bside-back .tape{align-self:flex-start;background:#454d43;color:#fffdf8}
+.bside-back-title{display:block;font:700 19px/1.05 Oswald;text-transform:uppercase;letter-spacing:-.01em}
 .bside-intro{margin:0;font-size:13px;line-height:1.45;font-weight:500}
 .bside-fact{border-top:1.5px solid #454d43;padding-top:9px;display:grid;gap:5px}
 .bside-fact b{letter-spacing:.12em;font-size:9px;font-weight:700}
@@ -1970,7 +1971,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
         return &#x27;&lt;div class=&quot;bside-card&quot; data-bside=&quot;&#x27; + s.id + &#x27;&quot;&gt;&lt;div class=&quot;bside-inner&quot;&gt;&#x27; +
           &#x27;&lt;button class=&quot;bside-face bside-front&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot; aria-label=&quot;Flip card: &#x27; + s.title + &#x27;&quot;&gt;&lt;img src=&quot;&#x27; + s.image + &#x27;&quot; alt=&quot;&quot; loading=&quot;lazy&quot;&gt;&#x27; +
           &#x27;&lt;span class=&quot;bside-copy&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27;&lt;/span&gt;&lt;span class=&quot;eyebrow&quot;&gt;&#x27; + s.eyebrow + &#x27;&lt;/span&gt;&lt;span class=&quot;bside-title&quot;&gt;&#x27; + s.title + &quot;&lt;/span&gt;&lt;/span&gt;&lt;/button&gt;&quot; +
-          &#x27;&lt;div class=&quot;bside-face bside-back&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27;&lt;/span&gt;&lt;p class=&quot;bside-intro&quot;&gt;&#x27; + s.intro + &quot;&lt;/p&gt;&quot; +
+          &#x27;&lt;div class=&quot;bside-face bside-back&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;tape&quot;&gt;&#x27; + s.year + &#x27;&lt;/span&gt;&lt;span class=&quot;bside-back-title&quot;&gt;&#x27; + s.title + &#x27;&lt;/span&gt;&lt;p class=&quot;bside-intro&quot;&gt;&#x27; + s.intro + &quot;&lt;/p&gt;&quot; +
           &#x27;&lt;div class=&quot;bside-fact&quot;&gt;&lt;b&gt;THE SHORT VERSION&lt;/b&gt;&lt;span&gt;&#x27; + s.fact + &quot;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&quot;;
       }).join(&quot;&quot;) + &quot;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&quot; +
       &#x27;&lt;section class=&quot;oral-history doc&quot;&gt;&lt;div class=&quot;content-wrap&quot;&gt;&lt;span&gt;ORAL HISTORY / DOCUMENTARY&lt;/span&gt;&#x27; +

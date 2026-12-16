@@ -476,6 +476,7 @@ body.ptr-dragging,body.ptr-dragging *{user-select:none!important;-webkit-user-se
 .bside-back{transform:rotateY(180deg);background:#f87525;color:#454d43;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;box-shadow:-5px 5px #454d43;overflow-y:auto;scrollbar-width:none}
 .bside-back::-webkit-scrollbar{display:none}
 .bside-back .tape{align-self:flex-start;background:#454d43;color:#fffdf8}
+.bside-back-title{display:block;font:700 19px/1.05 Oswald;text-transform:uppercase;letter-spacing:-.01em}
 .bside-intro{margin:0;font-size:13px;line-height:1.45;font-weight:500}
 .bside-fact{border-top:1.5px solid #454d43;padding-top:9px;display:grid;gap:5px}
 .bside-fact b{letter-spacing:.12em;font-size:9px;font-weight:700}
@@ -1856,7 +1857,7 @@ document.addEventListener("click", function (ev) {
         return '<div class="bside-card" data-bside="' + s.id + '"><div class="bside-inner">' +
           '<button class="bside-face bside-front" type="button" aria-pressed="false" aria-label="Flip card: ' + s.title + '"><img src="' + s.image + '" alt="" loading="lazy">' +
           '<span class="bside-copy"><span class="tape">' + s.year + '</span><span class="eyebrow">' + s.eyebrow + '</span><span class="bside-title">' + s.title + "</span></span></button>" +
-          '<div class="bside-face bside-back" aria-hidden="true"><span class="tape">' + s.year + '</span><p class="bside-intro">' + s.intro + "</p>" +
+          '<div class="bside-face bside-back" aria-hidden="true"><span class="tape">' + s.year + '</span><span class="bside-back-title">' + s.title + '</span><p class="bside-intro">' + s.intro + "</p>" +
           '<div class="bside-fact"><b>THE SHORT VERSION</b><span>' + s.fact + "</span></div></div></div></div>";
       }).join("") + "</div></div></section>" +
       '<section class="oral-history doc"><div class="content-wrap"><span>ORAL HISTORY / DOCUMENTARY</span>' +
