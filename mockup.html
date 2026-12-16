@@ -604,10 +604,15 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 .ff-intro-on .hero-copy&gt;*:not(.ff-deck){opacity:0;transition:opacity .5s ease}
 /* Home text fades back in only once the logo has landed, so it never shows above the cookie banner */
 .hero-copy&gt;*:not(.ff-deck){transition:opacity .5s ease}
+/* the cookie banner waits until the logo has landed */
+.ff-intro-on .consent{opacity:0;pointer-events:none}
+.consent{transition:opacity .4s ease}
 .ff-intro-on .ff-deck{transform:translate(var(--ffi-x),var(--ffi-y)) scale(var(--ffi-s));transform-origin:50% 50%;transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .6s ease}
 .ff-intro-pre .ff-deck{transform:translate(var(--ffi-x),var(--ffi-y)) scale(calc(var(--ffi-s) * .55));opacity:0;transition:none}
-.ff-intro-out .ff-deck{transform:none}
-.ff-intro-out .ff-intro{opacity:0}
+/* going back: one full clockwise turn while it shrinks into place */
+.ff-intro-out .ff-deck{transform:none;animation:ffi-back .9s cubic-bezier(.45,.05,.3,1) both}
+@keyframes ffi-back{from{transform:translate(var(--ffi-x),var(--ffi-y)) scale(var(--ffi-s)) rotate(0deg)}to{transform:translate(0,0) scale(1) rotate(360deg)}}
+.ff-intro-out .ff-intro{opacity:0;transition-duration:.9s}
 .ff-intro-hint{position:fixed;z-index:9002;transform:translateX(-50%);color:#fffdf8;font:700 11px/1 &#x27;DM Sans&#x27;,sans-serif;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;white-space:nowrap;transition:opacity .4s ease;opacity:0;animation:ffi-in .5s .9s ease forwards}
 .ff-intro-hint span{display:inline-block;padding:11px 18px;border:1.5px solid #f87525;border-radius:999px;animation:ffi-pulse 1.8s 1.4s ease-in-out infinite}
 .ff-intro-hint.is-gone,.ff-intro-out .ff-intro-hint{opacity:0!important;animation:none}
@@ -1500,7 +1505,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
           if (tok !== intro.token || !st.playing || !mus.on) return;
           setPlaying(false); mus.on = false; stopTag(0.12); stopMusic(false);
         }, 3000);
-      }, 800);
+      }, 950);
     }
     actions.deck = function () {
       intro.token++;
