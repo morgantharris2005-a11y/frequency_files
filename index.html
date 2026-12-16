@@ -886,6 +886,25 @@ html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark
 </style>
 </head>
 <body>
+<script id="ff-fresh-open">
+/* Opened from the home screen: always start on Home (ignore any #screen saved in the icon's address), and if the app
+   comes back after 5+ minutes in the background, or is restored from memory, start fresh so the turntable intro plays.
+   Normal browser tabs keep links to a screen (#events etc.) as before. */
+(function () {
+  try {
+    var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if (!standalone) return;
+    var home = location.pathname + location.search;
+    if (location.hash) history.replaceState(null, "", home);
+    var hiddenAt = 0, AWAY = 5 * 60 * 1000;
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > AWAY) location.replace(home);
+    });
+    addEventListener("pageshow", function (e) { if (e.persisted) location.replace(home); });
+  } catch (e) {}
+})();
+</script>
 <script id="ff-theme-early">
 /* apply the saved appearance before anything is drawn, so dark mode never flashes cream */
 try { if (localStorage.getItem("ff-theme") === "dark") { document.documentElement.classList.add("ff-dark"); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", "#2c322b"); } } catch (e) {}

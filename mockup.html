@@ -1000,6 +1000,25 @@ html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark
 &lt;style&gt;html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}/* iPhone tab bar: 56pt of tabs + 34pt clear for the home indicator */:root{--tab-h:56px;--safe-b:34px;--nav-h:calc(var(--tab-h) + var(--safe-b))}.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-b);align-items:stretch}.bottom-nav button{justify-content:flex-start;padding-top:9px;gap:4px;font-size:10px;position:relative}.bottom-nav svg{width:24px;height:24px}.app-shell{padding-bottom:var(--nav-h)}.app-shell.has-consent{padding-bottom:calc(var(--nav-h) + var(--consent-h,320px) + 12px)}.consent,.ff-mini{bottom:var(--nav-h)}.toast{bottom:calc(var(--nav-h) + 14px)}.going-panel{padding-bottom:calc(var(--nav-h) + 24px)}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
+&lt;script id=&quot;ff-fresh-open&quot;&gt;
+/* Opened from the home screen: always start on Home (ignore any #screen saved in the icon&#x27;s address), and if the app
+   comes back after 5+ minutes in the background, or is restored from memory, start fresh so the turntable intro plays.
+   Normal browser tabs keep links to a screen (#events etc.) as before. */
+(function () {
+  try {
+    var standalone = (window.matchMedia &amp;&amp; matchMedia(&quot;(display-mode: standalone)&quot;).matches) || navigator.standalone === true;
+    if (!standalone) return;
+    var home = location.pathname + location.search;
+    if (location.hash) history.replaceState(null, &quot;&quot;, home);
+    var hiddenAt = 0, AWAY = 5 * 60 * 1000;
+    document.addEventListener(&quot;visibilitychange&quot;, function () {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt &amp;&amp; Date.now() - hiddenAt &gt; AWAY) location.replace(home);
+    });
+    addEventListener(&quot;pageshow&quot;, function (e) { if (e.persisted) location.replace(home); });
+  } catch (e) {}
+})();
+&lt;/script&gt;
 &lt;script id=&quot;ff-theme-early&quot;&gt;
 /* apply the saved appearance before anything is drawn, so dark mode never flashes cream */
 try { if (localStorage.getItem(&quot;ff-theme&quot;) === &quot;dark&quot;) { document.documentElement.classList.add(&quot;ff-dark&quot;); var tc = document.querySelector(&#x27;meta[name=&quot;theme-color&quot;]&#x27;); if (tc) tc.setAttribute(&quot;content&quot;, &quot;#2c322b&quot;); } } catch (e) {}
