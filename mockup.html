@@ -650,6 +650,7 @@ button:not(.ff-deck):not(.tl-thumb):not(.tl-dot):not(.bside-front):active,a.butt
 /* the cookie banner waits until the logo has landed */
 .ff-intro-on .consent{opacity:0;pointer-events:none}
 .consent{transition:opacity .4s ease}
+.ff-intro-on .ff-deck{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .ff-intro-on .ff-deck{transform:translate(var(--ffi-x),var(--ffi-y)) scale(var(--ffi-s));transform-origin:50% 50%;transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .6s ease}
 .ff-intro-pre .ff-deck{transform:translate(var(--ffi-x),var(--ffi-y)) scale(calc(var(--ffi-s) * .55));opacity:0;transition:none}
 /* going back: one full clockwise turn while it shrinks into place */
@@ -1699,9 +1700,12 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       m.drawn = st.angle;
     }
 
+    var deckRes = 1;
     function size() {
       if (!els || !srcImg || !srcImg.complete || !srcImg.naturalWidth) return false;
-      var r = els.canvas.getBoundingClientRect(); if (!r.width) return false;
+      // layout size, not on-screen size: the intro&#x27;s zoom and spin must not resize (and rebuild) the drawing every frame
+      if (deckRes !== 1 &amp;&amp; !st.playing &amp;&amp; st.speed &lt;= 0 &amp;&amp; !intro.on) deckRes = 1;
+      var r = { width: els.canvas.offsetWidth * deckRes, height: els.canvas.offsetHeight * deckRes }; if (!r.width) return false;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var cw = Math.max(60, Math.round(r.width * dpr)), ch = Math.max(30, Math.round(r.height * dpr));
       if (!map || map.cw !== cw || map.ch !== ch) {
@@ -1873,15 +1877,16 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     window.__ffSoundOn = function () { return !!mus.on; };
 
     // ---- Opening intro ----
-    // The logo zooms to the middle of an ink-green splash and spins. Sound needs a tap, so a &quot;Tap to play&quot; hint shows
-    // (unless the browser already allows sound). Once Dad has said &quot;FrequencyFiles&quot; the logo glides back into place,
+    // The logo zooms to the middle of an ink-green splash and waits, still, under a &quot;Tap to play&quot; hint. The tap starts
+    // the record and the music. Once Dad has said &quot;FrequencyFiles&quot; the logo glides back into place,
     // the music plays on for 3 seconds, then the record winds down. Positions live in CSS variables on &lt;html&gt;, so a
     // re-render of Home mid-intro keeps the logo where it should be.
-    var intro = { on: false, wait: false, token: 0, timers: [], cx: 0 };
+    var intro = { on: false, wait: false, started: false, token: 0, timers: [], cx: 0 };
     function introT(fn, ms) { intro.timers.push(setTimeout(fn, ms)); }
     function introParts() { return [document.querySelector(&quot;.ff-intro&quot;), document.querySelector(&quot;.ff-intro-hint&quot;)]; }
     function introKill() {
       intro.timers.forEach(clearTimeout); intro.timers = [];
+      introUnTap(); window.removeEventListener(&quot;click&quot;, introSwallow, true);
       if (!intro.on &amp;&amp; !intro.wait) return;
       intro.on = false; intro.wait = false;
       document.documentElement.classList.remove(&quot;ff-intro-on&quot;, &quot;ff-intro-pre&quot;, &quot;ff-intro-out&quot;); phoneChrome();
@@ -1898,6 +1903,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       h.style.setProperty(&quot;--ffi-x&quot;, (cx - (r.left + r.width / 2)).toFixed(1) + &quot;px&quot;);
       h.style.setProperty(&quot;--ffi-y&quot;, (cy - (r.top + r.height / 2)).toFixed(1) + &quot;px&quot;);
       h.style.setProperty(&quot;--ffi-s&quot;, S.toFixed(3));
+      deckRes = S;
       var bg = document.createElement(&quot;div&quot;); bg.className = &quot;ff-intro&quot;; bg.setAttribute(&quot;aria-hidden&quot;, &quot;true&quot;);
       var hint = document.createElement(&quot;div&quot;); hint.className = &quot;ff-intro-hint&quot;; hint.setAttribute(&quot;role&quot;, &quot;status&quot;);
       hint.style.left = cx + &quot;px&quot;; hint.style.top = (cy + S * r.height / 2 + 34) + &quot;px&quot;;
@@ -1907,13 +1913,27 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       void root.offsetWidth;
       requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.remove(&quot;ff-intro-pre&quot;); }); });
       intro.on = true; intro.wait = true;
-      introT(function () {
-        if (els &amp;&amp; !st.playing) setPlaying(true);
-        if (audioSetup() &amp;&amp; audio.ctx.state === &quot;running&quot;) { hint.classList.add(&quot;is-gone&quot;); soundOn(false); }
-        else arm();
-      }, 750);
+      // the record stays still until the person taps: then it spins up and the music comes in as the needle lands
+      intro.started = false;
+      GESTURES.forEach(function (t) { window.addEventListener(t, introTap, true); });
+      window.addEventListener(&quot;click&quot;, introSwallow, true);
       return true;
     }
+    function introTap(e) {
+      if (!intro.on) return introUnTap();
+      if (!intro.started) {
+        intro.started = true;
+        var hint = introParts()[1]; if (hint) hint.classList.add(&quot;is-gone&quot;);
+        if (els &amp;&amp; !st.playing) setPlaying(true);
+        if (audioSetup() &amp;&amp; !mus.on) { armedAt = performance.now(); soundOn(false); }
+      }
+      var c = audio &amp;&amp; audio.ctx;
+      if (c &amp;&amp; c.state !== &quot;running&quot; &amp;&amp; c.resume) c.resume().then(function () { if (c.state === &quot;running&quot;) introUnTap(); }, function () {});
+      else introUnTap();
+    }
+    function introUnTap() { GESTURES.forEach(function (t) { window.removeEventListener(t, introTap, true); }); }
+    // taps during the intro only start it: they don&#x27;t also stop the record or press anything underneath
+    function introSwallow(e) { if (intro.on) { e.stopPropagation(); e.preventDefault(); } else window.removeEventListener(&quot;click&quot;, introSwallow, true); }
     // called from startMusic once the music and voice are scheduled: return the logo when his last word ends
     function introMusicStarted(endsInSec) {
       if (!intro.wait) return;
