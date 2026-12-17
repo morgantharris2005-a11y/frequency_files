@@ -920,6 +920,16 @@ html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark
 .ffa-done{margin:6px 0 4px;font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase}
 .ffa-done em{color:#f87525;font-style:normal}
 .sf-block a[href^="mailto:"]{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ffa-set{margin:18px 0 0;padding:0;border:0}
+.ffa-set legend{padding:0;letter-spacing:.14em;text-transform:uppercase;font:700 10px/1 'DM Sans',sans-serif}
+.ffa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ffa-chip{position:relative;display:inline-flex;margin:0!important;letter-spacing:normal!important;text-transform:none!important}
+.ffa-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.ffa-chip span{display:inline-block;padding:9px 14px;border:1.5px solid #fffdf8;font:700 13px/1 'DM Sans',sans-serif;color:#fffdf8;cursor:pointer;transition:background .15s,color .15s}
+.ffa-chip input:checked+span{color:#454d43;background:#f87525;border-color:#f87525}
+.ffa-chip input:focus-visible+span{outline:3px solid #f87525;outline-offset:2px}
+.ffa-sheet select{display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:12px 14px;font:400 16px/1.2 'DM Sans',sans-serif;color:#454d43;background:#fffdf8;border:1.5px solid #fffdf8;border-radius:0}
+.ffa-sheet select:focus{outline:3px solid #f87525;outline-offset:1px}
 /* account card at the top of Settings */
 .ffa-card{display:block;margin-bottom:16px;padding:18px;color:#fffdf8;background:#454d43;border:1.5px solid #454d43}
 .ffa-card>span{display:block;letter-spacing:.14em;font:700 10px/1 'DM Sans',sans-serif;color:#f87525}
@@ -1291,6 +1301,8 @@ document.addEventListener("click", function (ev) {
     consent: loadObj("ff-consent", { decided: false, previews: false })
   };
   try { localStorage.removeItem("ff-itunes"); } catch (e) {}   // left over from the removed Apple previews page
+  window.__ffProfile = { get: function () { return state.profile; }, lists: function () { return { areas: AREAS, sounds: SOUNDS, levels: LEVELS }; },
+    set: function (o) { for (var k in o) state.profile[k] = o[k]; store("ff-profile", state.profile); render(); } };
   var SETTINGS_PAGES = ["profile", "past", "listened", "calendar", "notifications", "safety", "privacy", "faq", "terms", "insights"];
   var toastTimer = null;
 
@@ -3682,6 +3694,27 @@ const listen = {
       "</form>";
   }
   function sheet() { return document.querySelector(".ffa-sheet"); }
+  // step 2 after creating an account: the same three questions as the Profile page, saved on this phone
+  function prefsHtml() {
+    var P = window.__ffProfile, L = P ? P.lists() : { areas: [], sounds: [], levels: [] }, p = P ? P.get() : { sounds: [], area: "", level: "" };
+    var chips = L.sounds.map(function (x) { return '<label class="ffa-chip"><input type="checkbox" name="sound" value="' + esc(x) + '"' + (p.sounds.indexOf(x) > -1 ? " checked" : "") + "><span>" + esc(x) + "</span></label>"; }).join("");
+    var levels = L.levels.map(function (x) { return '<label class="ffa-chip"><input type="radio" name="level" value="' + esc(x) + '"' + (p.level === x ? " checked" : "") + "><span>" + esc(x) + "</span></label>"; }).join("");
+    var areas = '<option value="">Choose an area</option>' + L.areas.map(function (x) { return "<option" + (p.area === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("");
+    return '<h2 id="ffa-title">FIND YOUR <em>FREQUENCY.</em></h2><p class="ffa-done">You\'re in' + (user && user.name ? ", <em>" + esc(user.name) + "</em>" : "") + ".</p>" +
+      '<form novalidate data-ffa-form="prefs">' +
+      '<fieldset class="ffa-set"><legend>Sounds you like</legend><div class="ffa-chips">' + chips + "</div></fieldset>" +
+      '<label for="ffa-area">Where in Manchester?</label><select id="ffa-area" name="area">' + areas + "</select>" +
+      '<fieldset class="ffa-set"><legend>How new are you to house?</legend><div class="ffa-chips">' + levels + "</div></fieldset>" +
+      '<button class="button orange full" type="submit">Save profile</button>' +
+      '<button class="ffa-later" type="button" data-ffa="later">Not now</button></form>';
+  }
+  function savePrefs(form) {
+    var P = window.__ffProfile; if (!P) return close();
+    var sounds = [].slice.call(form.querySelectorAll('input[name="sound"]:checked')).map(function (i) { return i.value; });
+    var lv = form.querySelector('input[name="level"]:checked');
+    P.set({ sounds: sounds, area: form.elements.area.value, level: lv ? lv.value : "" });
+    close();
+  }
   function open(m) {
     if (openNow) return;
     mode = m || "signup"; openNow = true;
@@ -3729,6 +3762,12 @@ const listen = {
       if (!r.data.session) { busy = false; btn.disabled = false; btn.textContent = up ? "Create account" : "Log in"; return err("Check your email to confirm your account, then log in."); }
       fromSession(r.data.session);
       var s = sheet();
+      if (up) {
+        var P = window.__ffProfile;
+        if (P && user.name && !P.get().name) P.set({ name: user.name });   // the name they just gave fills the profile's empty name
+        busy = false; if (s) { s.innerHTML = prefsHtml(); s.scrollTop = 0; }
+        rerender(); return;
+      }
       if (s) s.innerHTML = '<h2 id="ffa-title">FIND YOUR <em>FREQUENCY.</em></h2><p class="ffa-done">' + (up ? "You're in" : "Welcome back") +
         (user.name ? ", <em>" + esc(user.name) + "</em>" : "") + ".</p>";
       rerender();
@@ -3738,7 +3777,7 @@ const listen = {
       err(friendly(e));
     });
   }
-  document.addEventListener("submit", function (e) { if (e.target.closest && e.target.closest(".ffa-sheet")) { e.preventDefault(); submit(e.target); } }, true);
+  document.addEventListener("submit", function (e) { if (e.target.closest && e.target.closest(".ffa-sheet")) { e.preventDefault(); if (e.target.getAttribute("data-ffa-form") === "prefs") savePrefs(e.target); else submit(e.target); } }, true);
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-ffa]"); if (!b) return;
     var a = b.getAttribute("data-ffa");

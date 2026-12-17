@@ -1033,6 +1033,16 @@ html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark
 .ffa-done{margin:6px 0 4px;font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase}
 .ffa-done em{color:#f87525;font-style:normal}
 .sf-block a[href^=&quot;mailto:&quot;]{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ffa-set{margin:18px 0 0;padding:0;border:0}
+.ffa-set legend{padding:0;letter-spacing:.14em;text-transform:uppercase;font:700 10px/1 &#x27;DM Sans&#x27;,sans-serif}
+.ffa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ffa-chip{position:relative;display:inline-flex;margin:0!important;letter-spacing:normal!important;text-transform:none!important}
+.ffa-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.ffa-chip span{display:inline-block;padding:9px 14px;border:1.5px solid #fffdf8;font:700 13px/1 &#x27;DM Sans&#x27;,sans-serif;color:#fffdf8;cursor:pointer;transition:background .15s,color .15s}
+.ffa-chip input:checked+span{color:#454d43;background:#f87525;border-color:#f87525}
+.ffa-chip input:focus-visible+span{outline:3px solid #f87525;outline-offset:2px}
+.ffa-sheet select{display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:12px 14px;font:400 16px/1.2 &#x27;DM Sans&#x27;,sans-serif;color:#454d43;background:#fffdf8;border:1.5px solid #fffdf8;border-radius:0}
+.ffa-sheet select:focus{outline:3px solid #f87525;outline-offset:1px}
 /* account card at the top of Settings */
 .ffa-card{display:block;margin-bottom:16px;padding:18px;color:#fffdf8;background:#454d43;border:1.5px solid #454d43}
 .ffa-card&gt;span{display:block;letter-spacing:.14em;font:700 10px/1 &#x27;DM Sans&#x27;,sans-serif;color:#f87525}
@@ -1405,6 +1415,8 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     consent: loadObj(&quot;ff-consent&quot;, { decided: false, previews: false })
   };
   try { localStorage.removeItem(&quot;ff-itunes&quot;); } catch (e) {}   // left over from the removed Apple previews page
+  window.__ffProfile = { get: function () { return state.profile; }, lists: function () { return { areas: AREAS, sounds: SOUNDS, levels: LEVELS }; },
+    set: function (o) { for (var k in o) state.profile[k] = o[k]; store(&quot;ff-profile&quot;, state.profile); render(); } };
   var SETTINGS_PAGES = [&quot;profile&quot;, &quot;past&quot;, &quot;listened&quot;, &quot;calendar&quot;, &quot;notifications&quot;, &quot;safety&quot;, &quot;privacy&quot;, &quot;faq&quot;, &quot;terms&quot;, &quot;insights&quot;];
   var toastTimer = null;
 
@@ -3796,6 +3808,27 @@ const listen = {
       &quot;&lt;/form&gt;&quot;;
   }
   function sheet() { return document.querySelector(&quot;.ffa-sheet&quot;); }
+  // step 2 after creating an account: the same three questions as the Profile page, saved on this phone
+  function prefsHtml() {
+    var P = window.__ffProfile, L = P ? P.lists() : { areas: [], sounds: [], levels: [] }, p = P ? P.get() : { sounds: [], area: &quot;&quot;, level: &quot;&quot; };
+    var chips = L.sounds.map(function (x) { return &#x27;&lt;label class=&quot;ffa-chip&quot;&gt;&lt;input type=&quot;checkbox&quot; name=&quot;sound&quot; value=&quot;&#x27; + esc(x) + &#x27;&quot;&#x27; + (p.sounds.indexOf(x) &gt; -1 ? &quot; checked&quot; : &quot;&quot;) + &quot;&gt;&lt;span&gt;&quot; + esc(x) + &quot;&lt;/span&gt;&lt;/label&gt;&quot;; }).join(&quot;&quot;);
+    var levels = L.levels.map(function (x) { return &#x27;&lt;label class=&quot;ffa-chip&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;level&quot; value=&quot;&#x27; + esc(x) + &#x27;&quot;&#x27; + (p.level === x ? &quot; checked&quot; : &quot;&quot;) + &quot;&gt;&lt;span&gt;&quot; + esc(x) + &quot;&lt;/span&gt;&lt;/label&gt;&quot;; }).join(&quot;&quot;);
+    var areas = &#x27;&lt;option value=&quot;&quot;&gt;Choose an area&lt;/option&gt;&#x27; + L.areas.map(function (x) { return &quot;&lt;option&quot; + (p.area === x ? &quot; selected&quot; : &quot;&quot;) + &quot;&gt;&quot; + esc(x) + &quot;&lt;/option&gt;&quot;; }).join(&quot;&quot;);
+    return &#x27;&lt;h2 id=&quot;ffa-title&quot;&gt;FIND YOUR &lt;em&gt;FREQUENCY.&lt;/em&gt;&lt;/h2&gt;&lt;p class=&quot;ffa-done&quot;&gt;You\&#x27;re in&#x27; + (user &amp;&amp; user.name ? &quot;, &lt;em&gt;&quot; + esc(user.name) + &quot;&lt;/em&gt;&quot; : &quot;&quot;) + &quot;.&lt;/p&gt;&quot; +
+      &#x27;&lt;form novalidate data-ffa-form=&quot;prefs&quot;&gt;&#x27; +
+      &#x27;&lt;fieldset class=&quot;ffa-set&quot;&gt;&lt;legend&gt;Sounds you like&lt;/legend&gt;&lt;div class=&quot;ffa-chips&quot;&gt;&#x27; + chips + &quot;&lt;/div&gt;&lt;/fieldset&gt;&quot; +
+      &#x27;&lt;label for=&quot;ffa-area&quot;&gt;Where in Manchester?&lt;/label&gt;&lt;select id=&quot;ffa-area&quot; name=&quot;area&quot;&gt;&#x27; + areas + &quot;&lt;/select&gt;&quot; +
+      &#x27;&lt;fieldset class=&quot;ffa-set&quot;&gt;&lt;legend&gt;How new are you to house?&lt;/legend&gt;&lt;div class=&quot;ffa-chips&quot;&gt;&#x27; + levels + &quot;&lt;/div&gt;&lt;/fieldset&gt;&quot; +
+      &#x27;&lt;button class=&quot;button orange full&quot; type=&quot;submit&quot;&gt;Save profile&lt;/button&gt;&#x27; +
+      &#x27;&lt;button class=&quot;ffa-later&quot; type=&quot;button&quot; data-ffa=&quot;later&quot;&gt;Not now&lt;/button&gt;&lt;/form&gt;&#x27;;
+  }
+  function savePrefs(form) {
+    var P = window.__ffProfile; if (!P) return close();
+    var sounds = [].slice.call(form.querySelectorAll(&#x27;input[name=&quot;sound&quot;]:checked&#x27;)).map(function (i) { return i.value; });
+    var lv = form.querySelector(&#x27;input[name=&quot;level&quot;]:checked&#x27;);
+    P.set({ sounds: sounds, area: form.elements.area.value, level: lv ? lv.value : &quot;&quot; });
+    close();
+  }
   function open(m) {
     if (openNow) return;
     mode = m || &quot;signup&quot;; openNow = true;
@@ -3843,6 +3876,12 @@ const listen = {
       if (!r.data.session) { busy = false; btn.disabled = false; btn.textContent = up ? &quot;Create account&quot; : &quot;Log in&quot;; return err(&quot;Check your email to confirm your account, then log in.&quot;); }
       fromSession(r.data.session);
       var s = sheet();
+      if (up) {
+        var P = window.__ffProfile;
+        if (P &amp;&amp; user.name &amp;&amp; !P.get().name) P.set({ name: user.name });   // the name they just gave fills the profile&#x27;s empty name
+        busy = false; if (s) { s.innerHTML = prefsHtml(); s.scrollTop = 0; }
+        rerender(); return;
+      }
       if (s) s.innerHTML = &#x27;&lt;h2 id=&quot;ffa-title&quot;&gt;FIND YOUR &lt;em&gt;FREQUENCY.&lt;/em&gt;&lt;/h2&gt;&lt;p class=&quot;ffa-done&quot;&gt;&#x27; + (up ? &quot;You&#x27;re in&quot; : &quot;Welcome back&quot;) +
         (user.name ? &quot;, &lt;em&gt;&quot; + esc(user.name) + &quot;&lt;/em&gt;&quot; : &quot;&quot;) + &quot;.&lt;/p&gt;&quot;;
       rerender();
@@ -3852,7 +3891,7 @@ const listen = {
       err(friendly(e));
     });
   }
-  document.addEventListener(&quot;submit&quot;, function (e) { if (e.target.closest &amp;&amp; e.target.closest(&quot;.ffa-sheet&quot;)) { e.preventDefault(); submit(e.target); } }, true);
+  document.addEventListener(&quot;submit&quot;, function (e) { if (e.target.closest &amp;&amp; e.target.closest(&quot;.ffa-sheet&quot;)) { e.preventDefault(); if (e.target.getAttribute(&quot;data-ffa-form&quot;) === &quot;prefs&quot;) savePrefs(e.target); else submit(e.target); } }, true);
   document.addEventListener(&quot;click&quot;, function (e) {
     var b = e.target.closest &amp;&amp; e.target.closest(&quot;[data-ffa]&quot;); if (!b) return;
     var a = b.getAttribute(&quot;data-ffa&quot;);
