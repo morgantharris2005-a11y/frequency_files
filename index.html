@@ -919,6 +919,7 @@ html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark
 .ffa-switch button{padding:4px;color:#f87525;background:none;border:0;font:700 14px/1.4 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ffa-done{margin:6px 0 4px;font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase}
 .ffa-done em{color:#f87525;font-style:normal}
+.sf-block a[href^="mailto:"]{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 /* account card at the top of Settings */
 .ffa-card{display:block;margin-bottom:16px;padding:18px;color:#fffdf8;background:#454d43;border:1.5px solid #454d43}
 .ffa-card>span{display:block;letter-spacing:.14em;font:700 10px/1 'DM Sans',sans-serif;color:#f87525}
@@ -2150,7 +2151,7 @@ document.addEventListener("click", function (ev) {
     var notifOn = NOTIFS.filter(function (n) { return state.notif[n[0]]; }).length;
     var nights = myNights().length;
     return '<div class="page set-page"><div class="set-head"><div class="content-wrap"><p class="eyebrow">YOUR ACCOUNT / PROTOTYPE</p>' +
-      "<h1>SETTINGS<br><em>&amp; MORE.</em></h1><p>Your profile, your plans and the small print. Everything here stays in this browser.</p></div></div>" +
+      "<h1>SETTINGS<br><em>&amp; MORE.</em></h1><p>Your profile, your plans and the small print. Your saves and settings stay in this browser.</p></div></div>" +
       '<div class="content-wrap set-body">' + (window.FFAccount ? FFAccount.settingsBlock() : "") +
       '<button class="set-profile" ' + act("settings", "profile") + '><b class="set-avatar">' + esc(initials(p.name)) + "</b>" +
       "<span><span>PROFILE</span><h2>" + (p.name ? esc(p.name) : "Add your name") + "</h2><small>" + esc(sub) + "</small></span><i>→</i></button>" +
@@ -2191,7 +2192,7 @@ document.addEventListener("click", function (ev) {
     var areas = '<option value="">Choose an area</option>' + AREAS.map(function (a) {
       return '<option' + (p.area === a ? " selected" : "") + ">" + a + "</option>";
     }).join("");
-    return subPage("PROFILE", "About you", "Nights that match your sounds get a badge and go first on What’s On. There’s no account: your profile lives in this browser only.",
+    return subPage("PROFILE", "About you", "Nights that match your sounds get a badge and go first on What’s On. Your profile lives in this browser only.",
       '<form class="set-form" data-form="profile">' +
       '<label class="set-field"><span>Display name</span><input id="set-name" name="name" maxlength="40" autocomplete="nickname" placeholder="e.g. Sam" value="' + esc(p.name) + '"></label>' +
       '<label class="set-field"><span>Where in Manchester?</span><select id="set-area" name="area">' + areas + "</select></label>" +
@@ -2353,7 +2354,8 @@ document.addEventListener("click", function (ev) {
       try { var v = localStorage.getItem(k); if (v != null) stored[k] = JSON.parse(v); } catch (e) {}
     });
     var raw = Object.keys(stored).length ? JSON.stringify(stored, null, 2) : "Nothing is stored yet.";
-    return subPage("SAFETY &amp; PRIVACY", "Privacy &amp; your data", "No accounts, no ads, no names. Here’s exactly what FrequencyFiles keeps, what it counts anonymously, and how to switch it off.",
+    return subPage("SAFETY &amp; PRIVACY", "Privacy &amp; your data", "No ads. Accounts are optional. Here’s exactly what FrequencyFiles keeps, what it counts anonymously, and how to switch it off.",
+      '<section class="sf-block"><h3>If you make an account</h3><p>This is a student prototype. If you sign up, your name and email are stored in a test database (Supabase) only to show how accounts would work. Please don’t use a password you use anywhere else. Ask <a href="mailto:morgantharris2005@gmail.com">morgantharris2005@gmail.com</a> and we’ll delete your account.</p></section>' +
       '<section class="sf-block"><h3>What’s stored</h3><p>Your saves, profile and settings stay in this browser, on this device.</p>' +
       '<dl class="pv-stored">' + rows + "</dl>" +
       '<details class="pv-raw"><summary>See exactly what’s stored</summary><pre>' + esc(raw) + "</pre></details></section>" +

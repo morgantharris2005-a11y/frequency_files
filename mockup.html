@@ -1032,6 +1032,7 @@ html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark
 .ffa-switch button{padding:4px;color:#f87525;background:none;border:0;font:700 14px/1.4 &#x27;DM Sans&#x27;,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ffa-done{margin:6px 0 4px;font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase}
 .ffa-done em{color:#f87525;font-style:normal}
+.sf-block a[href^=&quot;mailto:&quot;]{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 /* account card at the top of Settings */
 .ffa-card{display:block;margin-bottom:16px;padding:18px;color:#fffdf8;background:#454d43;border:1.5px solid #454d43}
 .ffa-card&gt;span{display:block;letter-spacing:.14em;font:700 10px/1 &#x27;DM Sans&#x27;,sans-serif;color:#f87525}
@@ -2264,7 +2265,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     var notifOn = NOTIFS.filter(function (n) { return state.notif[n[0]]; }).length;
     var nights = myNights().length;
     return &#x27;&lt;div class=&quot;page set-page&quot;&gt;&lt;div class=&quot;set-head&quot;&gt;&lt;div class=&quot;content-wrap&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;YOUR ACCOUNT / PROTOTYPE&lt;/p&gt;&#x27; +
-      &quot;&lt;h1&gt;SETTINGS&lt;br&gt;&lt;em&gt;&amp;amp; MORE.&lt;/em&gt;&lt;/h1&gt;&lt;p&gt;Your profile, your plans and the small print. Everything here stays in this browser.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&quot; +
+      &quot;&lt;h1&gt;SETTINGS&lt;br&gt;&lt;em&gt;&amp;amp; MORE.&lt;/em&gt;&lt;/h1&gt;&lt;p&gt;Your profile, your plans and the small print. Your saves and settings stay in this browser.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&quot; +
       &#x27;&lt;div class=&quot;content-wrap set-body&quot;&gt;&#x27; + (window.FFAccount ? FFAccount.settingsBlock() : &quot;&quot;) +
       &#x27;&lt;button class=&quot;set-profile&quot; &#x27; + act(&quot;settings&quot;, &quot;profile&quot;) + &#x27;&gt;&lt;b class=&quot;set-avatar&quot;&gt;&#x27; + esc(initials(p.name)) + &quot;&lt;/b&gt;&quot; +
       &quot;&lt;span&gt;&lt;span&gt;PROFILE&lt;/span&gt;&lt;h2&gt;&quot; + (p.name ? esc(p.name) : &quot;Add your name&quot;) + &quot;&lt;/h2&gt;&lt;small&gt;&quot; + esc(sub) + &quot;&lt;/small&gt;&lt;/span&gt;&lt;i&gt;→&lt;/i&gt;&lt;/button&gt;&quot; +
@@ -2305,7 +2306,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     var areas = &#x27;&lt;option value=&quot;&quot;&gt;Choose an area&lt;/option&gt;&#x27; + AREAS.map(function (a) {
       return &#x27;&lt;option&#x27; + (p.area === a ? &quot; selected&quot; : &quot;&quot;) + &quot;&gt;&quot; + a + &quot;&lt;/option&gt;&quot;;
     }).join(&quot;&quot;);
-    return subPage(&quot;PROFILE&quot;, &quot;About you&quot;, &quot;Nights that match your sounds get a badge and go first on What’s On. There’s no account: your profile lives in this browser only.&quot;,
+    return subPage(&quot;PROFILE&quot;, &quot;About you&quot;, &quot;Nights that match your sounds get a badge and go first on What’s On. Your profile lives in this browser only.&quot;,
       &#x27;&lt;form class=&quot;set-form&quot; data-form=&quot;profile&quot;&gt;&#x27; +
       &#x27;&lt;label class=&quot;set-field&quot;&gt;&lt;span&gt;Display name&lt;/span&gt;&lt;input id=&quot;set-name&quot; name=&quot;name&quot; maxlength=&quot;40&quot; autocomplete=&quot;nickname&quot; placeholder=&quot;e.g. Sam&quot; value=&quot;&#x27; + esc(p.name) + &#x27;&quot;&gt;&lt;/label&gt;&#x27; +
       &#x27;&lt;label class=&quot;set-field&quot;&gt;&lt;span&gt;Where in Manchester?&lt;/span&gt;&lt;select id=&quot;set-area&quot; name=&quot;area&quot;&gt;&#x27; + areas + &quot;&lt;/select&gt;&lt;/label&gt;&quot; +
@@ -2467,7 +2468,8 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       try { var v = localStorage.getItem(k); if (v != null) stored[k] = JSON.parse(v); } catch (e) {}
     });
     var raw = Object.keys(stored).length ? JSON.stringify(stored, null, 2) : &quot;Nothing is stored yet.&quot;;
-    return subPage(&quot;SAFETY &amp;amp; PRIVACY&quot;, &quot;Privacy &amp;amp; your data&quot;, &quot;No accounts, no ads, no names. Here’s exactly what FrequencyFiles keeps, what it counts anonymously, and how to switch it off.&quot;,
+    return subPage(&quot;SAFETY &amp;amp; PRIVACY&quot;, &quot;Privacy &amp;amp; your data&quot;, &quot;No ads. Accounts are optional. Here’s exactly what FrequencyFiles keeps, what it counts anonymously, and how to switch it off.&quot;,
+      &#x27;&lt;section class=&quot;sf-block&quot;&gt;&lt;h3&gt;If you make an account&lt;/h3&gt;&lt;p&gt;This is a student prototype. If you sign up, your name and email are stored in a test database (Supabase) only to show how accounts would work. Please don’t use a password you use anywhere else. Ask &lt;a href=&quot;mailto:morgantharris2005@gmail.com&quot;&gt;morgantharris2005@gmail.com&lt;/a&gt; and we’ll delete your account.&lt;/p&gt;&lt;/section&gt;&#x27; +
       &#x27;&lt;section class=&quot;sf-block&quot;&gt;&lt;h3&gt;What’s stored&lt;/h3&gt;&lt;p&gt;Your saves, profile and settings stay in this browser, on this device.&lt;/p&gt;&#x27; +
       &#x27;&lt;dl class=&quot;pv-stored&quot;&gt;&#x27; + rows + &quot;&lt;/dl&gt;&quot; +
       &#x27;&lt;details class=&quot;pv-raw&quot;&gt;&lt;summary&gt;See exactly what’s stored&lt;/summary&gt;&lt;pre&gt;&#x27; + esc(raw) + &quot;&lt;/pre&gt;&lt;/details&gt;&lt;/section&gt;&quot; +
