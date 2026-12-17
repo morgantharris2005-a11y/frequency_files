@@ -1005,6 +1005,44 @@ html.ff-dark .ff-pill{border:1.5px solid #fffdf8;background:#454d43;color:#fffdf
 html.ff-dark .artist-mark.has-photo{background:#454d43;border:4px solid #f87525;box-shadow:none!important}
 html.ff-dark,html.ff-dark body{background:#2c322b;color-scheme:dark}html.ff-dark .ff-pill{background:#f87525;color:#454d43;border-color:#454d43}
 &lt;/style&gt;
+&lt;style id=&quot;ff-account&quot;&gt;
+.ffa-scrim{position:fixed;inset:0;z-index:8000;background:rgba(18,22,18,.5);opacity:0;transition:opacity .35s ease}
+.ffa-sheet{position:fixed;left:50%;bottom:0;z-index:8001;box-sizing:border-box;width:min(100%,520px);max-height:92vh;overflow:auto;
+  padding:30px 24px calc(26px + var(--safe-b,0px));color:#fffdf8;background:#454d43;border-top:3px solid #f87525;
+  transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);outline:none}
+.ffa-open .ffa-scrim{opacity:1}
+.ffa-open .ffa-sheet{transform:translate(-50%,0)}
+.ffa-sheet h2{margin:0;text-transform:uppercase;letter-spacing:-.03em;font:700 44px/.9 Oswald,sans-serif}
+.ffa-sheet h2 em{color:#f87525;font-style:normal}
+.ffa-sub{margin:14px 0 22px;font:400 15px/1.5 &#x27;DM Sans&#x27;,sans-serif;opacity:.88}
+.ffa-sheet label{display:block;margin-top:14px;letter-spacing:.14em;text-transform:uppercase;font:700 10px/1 &#x27;DM Sans&#x27;,sans-serif}
+.ffa-sheet input{display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:12px 14px;font:400 16px/1.2 &#x27;DM Sans&#x27;,sans-serif;
+  color:#454d43;background:#fffdf8;border:1.5px solid #fffdf8;border-radius:0;-webkit-appearance:none;appearance:none}
+.ffa-sheet input:focus{outline:3px solid #f87525;outline-offset:1px}
+.ffa-hint{display:block;margin-top:6px;font:400 12px/1.3 &#x27;DM Sans&#x27;,sans-serif;opacity:.7}
+.ffa-err{margin:16px 0 0;padding:10px 12px;border-left:3px solid #f87525;background:rgba(255,253,248,.08);font:500 14px/1.4 &#x27;DM Sans&#x27;,sans-serif}
+.ffa-err:empty{display:none}
+.ffa-sheet .button.orange{margin-top:22px;border-color:#f87525}
+@media (hover:hover){.ffa-sheet .button.orange:hover{box-shadow:4px 4px #fffdf8}}
+@media (hover:none){.ffa-sheet .button:hover,.ffa-card .button:hover{transform:none;box-shadow:none}}
+.ffa-sheet .button[disabled]{opacity:.7;transform:none;box-shadow:none}
+.ffa-later{display:block;width:100%;margin-top:10px;padding:12px;color:#fffdf8;background:none;border:0;letter-spacing:.06em;
+  text-transform:uppercase;font:700 12px/1 &#x27;DM Sans&#x27;,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ffa-switch{margin:8px 0 0;text-align:center;font:400 14px/1.4 &#x27;DM Sans&#x27;,sans-serif;opacity:.9}
+.ffa-switch button{padding:4px;color:#f87525;background:none;border:0;font:700 14px/1.4 &#x27;DM Sans&#x27;,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ffa-done{margin:6px 0 4px;font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase}
+.ffa-done em{color:#f87525;font-style:normal}
+/* account card at the top of Settings */
+.ffa-card{display:block;margin-bottom:16px;padding:18px;color:#fffdf8;background:#454d43;border:1.5px solid #454d43}
+.ffa-card&gt;span{display:block;letter-spacing:.14em;font:700 10px/1 &#x27;DM Sans&#x27;,sans-serif;color:#f87525}
+.ffa-card h2{margin:6px 0 4px;text-transform:uppercase;overflow-wrap:anywhere;font:700 24px/1.05 Oswald,sans-serif}
+.ffa-card small{display:block;font-size:13px;line-height:1.4;opacity:.85;overflow-wrap:anywhere}
+.ffa-card-btns{display:flex;gap:10px;margin-top:14px}
+.ffa-card-btns .button{flex:1;min-height:42px;padding:0 10px;white-space:nowrap}
+.ffa-card .button.outline{color:#fffdf8;border-color:#fffdf8}
+@media (hover:hover){.ffa-card .button:hover{box-shadow:4px 4px #f87525}}
+&lt;/style&gt;
+&lt;script src=&quot;vendor/supabase.js&quot; defer&gt;&lt;/script&gt;
 &lt;style&gt;html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}/* iPhone tab bar: 56pt of tabs + 34pt clear for the home indicator */:root{--tab-h:56px;--safe-b:34px;--nav-h:calc(var(--tab-h) + var(--safe-b))}.bottom-nav{height:var(--nav-h);padding-bottom:var(--safe-b);align-items:stretch}.bottom-nav button{justify-content:flex-start;padding-top:9px;gap:4px;font-size:10px;position:relative}.bottom-nav svg{width:24px;height:24px}.app-shell{padding-bottom:var(--nav-h)}.app-shell.has-consent{padding-bottom:calc(var(--nav-h) + var(--consent-h,320px) + 12px)}.consent,.ff-mini{bottom:var(--nav-h)}.toast{bottom:calc(var(--nav-h) + 14px)}.going-panel{padding-bottom:calc(var(--nav-h) + 24px)}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1476,6 +1514,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
       state.saved = had ? state.saved.filter(function (x) { return x !== id; }) : state.saved.concat(id);
       store(&quot;ff-saved&quot;, state.saved);
       if (!had) bumpMetric(&quot;save&quot;);
+      if (!had &amp;&amp; window.FFAccount) FFAccount.onSave();
       showToast(had ? &quot;Removed from your files&quot; : &quot;Saved to your files&quot;);
       render();
     },
@@ -2226,7 +2265,7 @@ document.addEventListener(&quot;click&quot;, function (ev) {
     var nights = myNights().length;
     return &#x27;&lt;div class=&quot;page set-page&quot;&gt;&lt;div class=&quot;set-head&quot;&gt;&lt;div class=&quot;content-wrap&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;YOUR ACCOUNT / PROTOTYPE&lt;/p&gt;&#x27; +
       &quot;&lt;h1&gt;SETTINGS&lt;br&gt;&lt;em&gt;&amp;amp; MORE.&lt;/em&gt;&lt;/h1&gt;&lt;p&gt;Your profile, your plans and the small print. Everything here stays in this browser.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&quot; +
-      &#x27;&lt;div class=&quot;content-wrap set-body&quot;&gt;&#x27; +
+      &#x27;&lt;div class=&quot;content-wrap set-body&quot;&gt;&#x27; + (window.FFAccount ? FFAccount.settingsBlock() : &quot;&quot;) +
       &#x27;&lt;button class=&quot;set-profile&quot; &#x27; + act(&quot;settings&quot;, &quot;profile&quot;) + &#x27;&gt;&lt;b class=&quot;set-avatar&quot;&gt;&#x27; + esc(initials(p.name)) + &quot;&lt;/b&gt;&quot; +
       &quot;&lt;span&gt;&lt;span&gt;PROFILE&lt;/span&gt;&lt;h2&gt;&quot; + (p.name ? esc(p.name) : &quot;Add your name&quot;) + &quot;&lt;/h2&gt;&lt;small&gt;&quot; + esc(sub) + &quot;&lt;/small&gt;&lt;/span&gt;&lt;i&gt;→&lt;/i&gt;&lt;/button&gt;&quot; +
       &#x27;&lt;div class=&quot;set-group&quot;&gt;&lt;span&gt;APPEARANCE&lt;/span&gt;&#x27; +
@@ -3614,6 +3653,7 @@ const listen = {
     });
   }
 
+  window.__ffRender = function () { render(); };
   function render(scrollTop) {
     var key = state.view + &quot;|&quot; + (state.detail ? state.detail.type + &quot;:&quot; + state.detail.id : &quot;&quot;) + &quot;|&quot; + (state.settingsSub || &quot;&quot;);
     function after() { if (window.FFMotion) FFMotion.after(key); }
@@ -3717,6 +3757,148 @@ const listen = {
 
   render();
   initShared();
+})();
+&lt;/script&gt;
+&lt;script&gt;
+(function () {
+  var SB_URL = &quot;https://kdnbvgcawrupjfnbggqm.supabase.co&quot;, SB_KEY = &quot;sb_publishable_7xGeI3t1-ep59Y7gGdd0GA_oahgbudo&quot;;
+  var sb = null, user = null, mode = &quot;signup&quot;, busy = false, openNow = false;
+  var FLAGS = &quot;ff-signup&quot;;                       // { first: shown once after the intro, later: shown once on first save }
+  function flags() { try { return JSON.parse(localStorage.getItem(FLAGS)) || {}; } catch (e) { return {}; } }
+  function setFlag(k) { var f = flags(); f[k] = true; try { localStorage.setItem(FLAGS, JSON.stringify(f)); } catch (e) {} }
+  function client() {
+    if (!sb &amp;&amp; window.supabase &amp;&amp; window.supabase.createClient) {
+      try { sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: &quot;ff-auth&quot; } }); } catch (e) { sb = null; }
+    }
+    return sb;
+  }
+  function esc(s) { return String(s == null ? &quot;&quot; : s).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, function (c) { return { &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, &#x27;&quot;&#x27;: &quot;&amp;quot;&quot;, &quot;&#x27;&quot;: &quot;&amp;#39;&quot; }[c]; }); }
+  function fromSession(s) { var u = s &amp;&amp; s.user; user = u ? { name: (u.user_metadata &amp;&amp; u.user_metadata.name) || &quot;&quot;, email: u.email || &quot;&quot; } : null; }
+  function rerender() { if (window.__ffRender) window.__ffRender(); }
+
+  // ---- the panel ----
+  function formHtml() {
+    var up = mode === &quot;signup&quot;;
+    return &#x27;&lt;h2 id=&quot;ffa-title&quot;&gt;FIND YOUR &lt;em&gt;FREQUENCY.&lt;/em&gt;&lt;/h2&gt;&#x27; +
+      &#x27;&lt;p class=&quot;ffa-sub&quot;&gt;Make an account to keep your sounds and saves.&lt;/p&gt;&#x27; +
+      &#x27;&lt;form novalidate&gt;&#x27; +
+      (up ? &#x27;&lt;label for=&quot;ffa-name&quot;&gt;Name&lt;/label&gt;&lt;input id=&quot;ffa-name&quot; name=&quot;name&quot; autocomplete=&quot;name&quot; maxlength=&quot;40&quot; required&gt;&#x27; : &quot;&quot;) +
+      &#x27;&lt;label for=&quot;ffa-email&quot;&gt;Email&lt;/label&gt;&lt;input id=&quot;ffa-email&quot; name=&quot;email&quot; type=&quot;email&quot; inputmode=&quot;email&quot; autocomplete=&quot;email&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; required&gt;&#x27; +
+      &#x27;&lt;label for=&quot;ffa-pass&quot;&gt;Password&lt;/label&gt;&lt;input id=&quot;ffa-pass&quot; name=&quot;password&quot; type=&quot;password&quot; minlength=&quot;8&quot; autocomplete=&quot;&#x27; + (up ? &quot;new-password&quot; : &quot;current-password&quot;) + &#x27;&quot; required&gt;&#x27; +
+      (up ? &#x27;&lt;span class=&quot;ffa-hint&quot;&gt;8 or more characters&lt;/span&gt;&#x27; : &quot;&quot;) +
+      &#x27;&lt;p class=&quot;ffa-err&quot; role=&quot;alert&quot;&gt;&lt;/p&gt;&#x27; +
+      &#x27;&lt;button class=&quot;button orange full&quot; type=&quot;submit&quot;&gt;&#x27; + (up ? &quot;Create account&quot; : &quot;Log in&quot;) + &quot;&lt;/button&gt;&quot; +
+      &#x27;&lt;button class=&quot;ffa-later&quot; type=&quot;button&quot; data-ffa=&quot;later&quot;&gt;Not now&lt;/button&gt;&#x27; +
+      &#x27;&lt;p class=&quot;ffa-switch&quot;&gt;&#x27; + (up ? &#x27;Already have an account? &lt;button type=&quot;button&quot; data-ffa=&quot;mode-login&quot;&gt;Log in&lt;/button&gt;&#x27;
+                                      : &#x27;Need an account? &lt;button type=&quot;button&quot; data-ffa=&quot;mode-signup&quot;&gt;Create account&lt;/button&gt;&#x27;) + &quot;&lt;/p&gt;&quot; +
+      &quot;&lt;/form&gt;&quot;;
+  }
+  function sheet() { return document.querySelector(&quot;.ffa-sheet&quot;); }
+  function open(m) {
+    if (openNow) return;
+    mode = m || &quot;signup&quot;; openNow = true;
+    var scrim = document.createElement(&quot;div&quot;); scrim.className = &quot;ffa-scrim&quot;; scrim.setAttribute(&quot;data-ffa&quot;, &quot;later&quot;);
+    var s = document.createElement(&quot;section&quot;); s.className = &quot;ffa-sheet&quot;; s.setAttribute(&quot;role&quot;, &quot;dialog&quot;);
+    s.setAttribute(&quot;aria-modal&quot;, &quot;true&quot;); s.setAttribute(&quot;aria-labelledby&quot;, &quot;ffa-title&quot;); s.tabIndex = -1;
+    s.innerHTML = formHtml();
+    document.body.appendChild(scrim); document.body.appendChild(s);
+    void s.offsetWidth;
+    requestAnimationFrame(function () { document.documentElement.classList.add(&quot;ffa-open&quot;); try { s.focus({ preventScroll: true }); } catch (e) {} });
+  }
+  function close() {
+    if (!openNow) return;
+    openNow = false; busy = false;
+    document.documentElement.classList.remove(&quot;ffa-open&quot;);
+    var s = sheet(), sc = document.querySelector(&quot;.ffa-scrim&quot;);
+    setTimeout(function () { if (s) s.remove(); if (sc) sc.remove(); }, 480);
+  }
+  function switchMode(m) { mode = m; var s = sheet(); if (s) { s.innerHTML = formHtml(); var f = s.querySelector(&quot;input&quot;); if (f) f.focus(); } }
+  function err(msg) { var e = document.querySelector(&quot;.ffa-err&quot;); if (e) e.textContent = msg; }
+  function friendly(e) {
+    var m = (e &amp;&amp; (e.message || e.msg)) || &quot;&quot;, st = e &amp;&amp; e.status;
+    if (/already registered|already exists/i.test(m)) return &quot;That email already has an account. Log in instead.&quot;;
+    if (/invalid login credentials/i.test(m)) return &quot;That email and password don&#x27;t match.&quot;;
+    if (/password/i.test(m) &amp;&amp; /(6|8|characters|short|weak)/i.test(m)) return &quot;Your password needs 8 or more characters.&quot;;
+    if (/email/i.test(m) &amp;&amp; /invalid/i.test(m)) return &quot;Check your email address.&quot;;
+    if (st === 429 || /rate limit|too many/i.test(m)) return &quot;Too many tries. Wait a minute and try again.&quot;;
+    if (!st || st &gt;= 500 || /fetch|network|load failed/i.test(m)) return &quot;Sign-up is offline right now. Tap Not now to keep exploring.&quot;;
+    return m || &quot;Something went wrong. Try again.&quot;;
+  }
+  function submit(form) {
+    if (busy) return;
+    var up = mode === &quot;signup&quot;, v = function (n) { var i = form.elements[n]; return i ? i.value.trim() : &quot;&quot;; };
+    var name = v(&quot;name&quot;), email = v(&quot;email&quot;), pass = form.elements.password.value;
+    if (up &amp;&amp; !name) return err(&quot;Add your name.&quot;);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(&quot;Check your email address.&quot;);
+    if (pass.length &lt; 8) return err(&quot;Your password needs 8 or more characters.&quot;);
+    var c = client(); if (!c) return err(&quot;Sign-up is offline right now. Tap Not now to keep exploring.&quot;);
+    busy = true; err(&quot;&quot;);
+    var btn = form.querySelector(&#x27;button[type=&quot;submit&quot;]&#x27;); btn.disabled = true; btn.textContent = up ? &quot;Creating account…&quot; : &quot;Logging in…&quot;;
+    var p = up ? c.auth.signUp({ email: email, password: pass, options: { data: { name: name } } })
+               : c.auth.signInWithPassword({ email: email, password: pass });
+    p.then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data.session) { busy = false; btn.disabled = false; btn.textContent = up ? &quot;Create account&quot; : &quot;Log in&quot;; return err(&quot;Check your email to confirm your account, then log in.&quot;); }
+      fromSession(r.data.session);
+      var s = sheet();
+      if (s) s.innerHTML = &#x27;&lt;h2 id=&quot;ffa-title&quot;&gt;FIND YOUR &lt;em&gt;FREQUENCY.&lt;/em&gt;&lt;/h2&gt;&lt;p class=&quot;ffa-done&quot;&gt;&#x27; + (up ? &quot;You&#x27;re in&quot; : &quot;Welcome back&quot;) +
+        (user.name ? &quot;, &lt;em&gt;&quot; + esc(user.name) + &quot;&lt;/em&gt;&quot; : &quot;&quot;) + &quot;.&lt;/p&gt;&quot;;
+      rerender();
+      setTimeout(close, 1500);
+    }).catch(function (e) {
+      busy = false; btn.disabled = false; btn.textContent = up ? &quot;Create account&quot; : &quot;Log in&quot;;
+      err(friendly(e));
+    });
+  }
+  document.addEventListener(&quot;submit&quot;, function (e) { if (e.target.closest &amp;&amp; e.target.closest(&quot;.ffa-sheet&quot;)) { e.preventDefault(); submit(e.target); } }, true);
+  document.addEventListener(&quot;click&quot;, function (e) {
+    var b = e.target.closest &amp;&amp; e.target.closest(&quot;[data-ffa]&quot;); if (!b) return;
+    var a = b.getAttribute(&quot;data-ffa&quot;);
+    if (a === &quot;later&quot;) close();
+    else if (a === &quot;mode-login&quot;) switchMode(&quot;login&quot;);
+    else if (a === &quot;mode-signup&quot;) switchMode(&quot;signup&quot;);
+    else if (a === &quot;open-signup&quot;) open(&quot;signup&quot;);
+    else if (a === &quot;open-login&quot;) open(&quot;login&quot;);
+    else if (a === &quot;logout&quot;) { var c = client(); user = null; rerender(); if (c) c.auth.signOut().catch(function () {}); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  document.addEventListener(&quot;keydown&quot;, function (e) { if (e.key === &quot;Escape&quot; &amp;&amp; openNow) close(); });
+
+  // ---- when it appears ----
+  function canShow() {
+    var h = document.documentElement;
+    return !user &amp;&amp; !openNow &amp;&amp; !h.classList.contains(&quot;ff-intro-on&quot;) &amp;&amp; !document.querySelector(&quot;.consent&quot;) &amp;&amp; !document.querySelector(&quot;.ff-intro&quot;);
+  }
+  function watchFirst() {
+    if (flags().first) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      if (user || flags().first) return clearInterval(t);
+      if (++tries &gt; 3 &amp;&amp; canShow()) { clearInterval(t); setFlag(&quot;first&quot;); setTimeout(function () { if (canShow()) open(&quot;signup&quot;); }, 600); }
+    }, 500);
+  }
+
+  window.FFAccount = {
+    get user() { return user; },
+    open: open,
+    onSave: function () { if (user || flags().later || !flags().first) return; setFlag(&quot;later&quot;); setTimeout(function () { if (canShow()) open(&quot;signup&quot;); }, 900); },
+    settingsBlock: function () {
+      if (user) return &#x27;&lt;div class=&quot;ffa-card&quot;&gt;&lt;span&gt;ACCOUNT&lt;/span&gt;&lt;h2&gt;&#x27; + esc(user.name || &quot;Signed in&quot;) + &quot;&lt;/h2&gt;&lt;small&gt;&quot; + esc(user.email) + &quot;&lt;/small&gt;&quot; +
+        &#x27;&lt;div class=&quot;ffa-card-btns&quot;&gt;&lt;button class=&quot;button outline&quot; type=&quot;button&quot; data-ffa=&quot;logout&quot;&gt;Log out&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+      return &#x27;&lt;div class=&quot;ffa-card&quot;&gt;&lt;span&gt;ACCOUNT&lt;/span&gt;&lt;h2&gt;Not signed in&lt;/h2&gt;&lt;small&gt;Make an account to keep your sounds and saves.&lt;/small&gt;&#x27; +
+        &#x27;&lt;div class=&quot;ffa-card-btns&quot;&gt;&lt;button class=&quot;button orange&quot; type=&quot;button&quot; data-ffa=&quot;open-signup&quot;&gt;Create account&lt;/button&gt;&#x27; +
+        &#x27;&lt;button class=&quot;button outline&quot; type=&quot;button&quot; data-ffa=&quot;open-login&quot;&gt;Log in&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    }
+  };
+
+  function boot() {
+    var c = client();
+    if (!c) { watchFirst(); return; }
+    c.auth.getSession().then(function (r) { fromSession(r.data &amp;&amp; r.data.session); rerender(); watchFirst(); }, function () { watchFirst(); });
+    c.auth.onAuthStateChange(function (ev, s) { var had = !!user; fromSession(s); if (had !== !!user) rerender(); });
+  }
+  if (document.readyState === &quot;complete&quot;) boot(); else window.addEventListener(&quot;load&quot;, boot);
 })();
 &lt;/script&gt;
 &lt;/body&gt;
